@@ -7,16 +7,16 @@
     （同じタブだと、iPhone の Chrome が「戻る」の入った下のバーを出したままにして、遊べる広さが減った。2026-10-18）
   ・画像はストアに出しているもの（sudoku-app/publish/store）
   アプリの中で見つけてもらう機能のことは書かない（見つけてからのお楽しみ）。このコメントにも名前を書かない（ソースは誰でも読めるので）。
-  ・iPhone 版は App Store の審査中（2026-11-12）。バッジの代わりに「ごめんなさい」の枠を置き、「iPhone の方へ」で
-    TestFlight の公開リンク（審査中のテスト版）とブラウザ版を案内する。App Store で公開されたら、枠を App Store のバッジに替え、
-    「iPhone の方へ」は消す。App Store のページ（https://apps.apple.com/app/id6831991492。ASC の Apple ID）へのリンクは
-    先に枠の中に置いてある（2026-11-13。公開されるまでは開けない。公開したらすぐ使えるように）
+  ・iPhone 版は 2026-12-07 に App Store の審査に通った。審査中に置いていた「ごめんなさい」の枠を App Store のバッジに替え、
+    TestFlight（テスト版）を案内していた「iPhone の方へ」は消した。リンクは https://apps.apple.com/app/id6831991492（ASC の Apple ID）。
+    バッジは Google Play と同じく、Apple のバッジの画像をそのまま読み込む（Apple の Marketing Tools の書き方）
   ・いまの版は Android・iPhone・ブラウザごとに書く（2026-11-14。ユーザーの指示：ばらばらでもよいように）。出すたびに直す。
     ブラウザ版は新しい機能を先に入れることがある（画像から取り込むは 1.0.4 としてブラウザ版に先に出した。
     1.0.4 は 2026-11-27 に 1.1.0 と改め、同じ日にブラウザ版を 1.1.0 で出し直した）
     2026-12-02：Android とブラウザ版を 1.1.1 に（同じ版なので、ブラウザ版の「先に入れた版」の添え書きは外した）。
     2026-12-03：ブラウザ版を 1.1.2 に（問題を作るの先読み・入れたらどうなるかの色ほか。Android はまだ 1.1.1 なので「先に入れた版」と添える）。
     iPhone は App Store が 1.0.3 の審査中のまま。テスト版（外部テスターの公開リンク）に新しい版が届くのはベータ版の審査のあとなので、番号は書かない
+    2026-12-07：Android とブラウザ版は 1.1.2（12-06 に出した。同じ版なので「先に入れた版」の添え書きは外した）、iPhone は App Store の 1.0.3
 -->
 <html lang="ja">
 <head>
@@ -163,35 +163,9 @@
   .two { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
   @media (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; } }
 
-  /* iPhone 版の場所（審査中のあいだ。App Store のバッジが入るところ） */
-  .ios-wait {
-    display: inline-flex; flex-direction: column; gap: .1rem;
-    max-width: 22rem; padding: .55rem 1rem; border-radius: 14px;
-    border: 2px dashed var(--rule); background: var(--card);
-    color: var(--fg); text-decoration: none; font-size: .88rem; line-height: 1.5;
-  }
-  .ios-wait b { font-size: .95rem; }
-  .ios-wait a { color: var(--link); font-weight: 700; text-decoration: none; }
-  .ios-wait a:hover { text-decoration: underline; }
-  .ios-wait .store { font-weight: 600; font-size: .82rem; }
-
-  /* iPhone の方へ（テスト版の入れ方） */
-  #iphone { background: var(--soft); }
-  .steps { list-style: none; counter-reset: step; margin: 1.25rem 0; padding: 0; display: grid; gap: .75rem; }
-  .steps li {
-    counter-increment: step; position: relative;
-    background: var(--card); border-radius: 14px; padding: 1rem 1rem 1rem 3.4rem; box-shadow: var(--shadow);
-  }
-  .steps li::before {
-    content: counter(step); position: absolute; left: 1rem; top: 1rem;
-    width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center;
-    background: var(--accent); color: var(--accent-fg); font-weight: 800; font-size: .9rem;
-  }
-  .steps b { display: block; }
-  .steps p { margin: .1rem 0 0; font-size: .95rem; }
-  .steps .btn { margin-top: .6rem; }
-  .browser-alt { background: var(--card); border-radius: 14px; padding: 1rem 1.25rem; box-shadow: var(--shadow); margin-top: 1.25rem; }
-  .browser-alt p { margin: 0 0 .6rem; }
+  /* App Store の公式バッジ（2026-12-07。Apple の画像を読み込む。Google Play のバッジの見た目の高さにそろえる） */
+  .appstore-badge { display: inline-block; line-height: 0; }
+  .appstore-badge img { height: 52px; width: auto; }
 
   footer { padding: 2.5rem 0 4rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
   footer ul { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
@@ -218,20 +192,15 @@
       </ul>
       <div class="buttons">
         <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.karaagesoft.sudoku&amp;pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1"><img alt="Google Play で手に入れよう" src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" width="646" height="250"></a>
-        <div class="ios-wait">
-          <b>iPhone の方はごめんなさい…。</b>
-          <span>まだ審査中です。<br>リリースされたらここに入ります！</span>
-          <a href="#iphone">審査中のテスト版なら遊べます →</a>
-          <a class="store" href="https://apps.apple.com/app/id6831991492" target="_blank" rel="noopener">App Store のページ（リリースされたら開けます）</a>
-        </div>
+        <a class="appstore-badge" href="https://apps.apple.com/app/id6831991492"><img alt="App Store からダウンロード" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83" width="250" height="83"></a>
         <a class="btn btn-sub" href="https://karaage-soft-expo-app.expo.app/" target="_blank" rel="noopener">ブラウザで遊ぶ</a>
       </div>
       <div class="versions">
         <b class="versions-title">いまの版</b>
         <ul>
-          <li><b>Android</b><span>1.1.1（Google Play）</span></li>
-          <li><b>iPhone</b><span>1.0.3（App Store の審査中・テスト版で遊べます）</span></li>
-          <li><b>ブラウザ</b><span>1.1.2（問題を作るの新しい機能を先に入れた版）</span></li>
+          <li><b>Android</b><span>1.1.2（Google Play）</span></li>
+          <li><b>iPhone</b><span>1.0.3（App Store）</span></li>
+          <li><b>ブラウザ</b><span>1.1.2</span></li>
         </ul>
       </div>
       <p class="note">Android・iPhone 版は無料（広告あり）。ブラウザ版はパソコンやタブレット、スマートフォンでそのまま試せます。ブラウザ版には、新しい機能を先に入れることがあります。</p>
@@ -244,39 +213,6 @@
 </header>
 
 <main>
-  <section id="iphone">
-    <div class="wrap">
-      <h2>iPhone の方へ</h2>
-      <p>ちょっと面倒ですが、審査中のテスト版なら遊べます！ Apple の「TestFlight」という無料のアプリを使います。</p>
-      <ol class="steps">
-        <li>
-          <b>TestFlight を入れる</b>
-          <p>App Store で「TestFlight」を入れます。</p>
-          <a class="btn btn-sub" href="https://apps.apple.com/jp/app/testflight/id899247664" target="_blank" rel="noopener">App Store で TestFlight を開く</a>
-        </li>
-        <li>
-          <b>テスト版のリンクを開く</b>
-          <p>iPhone でこのボタンを押して、出てきたページの「テストを開始」を押します（TestFlight がそのまま開くこともあります）。</p>
-          <!-- TestFlight の公開リンク（2026-11-12 に作った外部テストのグループのもの） -->
-          <a class="btn btn-main" href="https://testflight.apple.com/join/t6kQ7PkF" target="_blank" rel="noopener">テスト版のリンク</a>
-        </li>
-        <li>
-          <b>インストールする</b>
-          <p>TestFlight で「承諾」→「インストール」を押すと、ホーム画面に「数独のお勉強」が入ります。</p>
-        </li>
-        <li>
-          <b>遊ぶ</b>
-          <p>ホーム画面のアイコンから開けば、ふつうのアプリと同じように遊べます。初めての方は「予習」から始まり、チュートリアルが案内します。</p>
-        </li>
-      </ol>
-      <p class="note">テスト版も無料です（広告あり）。App Store で公開されたら、App Store からも入れられるようになります。気づいたことがあれば、お問い合わせのメールか、TestFlight の「フィードバックを送信」から教えてください。</p>
-      <div class="browser-alt">
-        <p><b>TestFlight はちょっと…という方は、ブラウザ版でも遊べます。</b>Safari でそのまま開けます。</p>
-        <a class="btn btn-sub" href="https://karaage-soft-expo-app.expo.app/" target="_blank" rel="noopener">ブラウザで遊ぶ</a>
-      </div>
-    </div>
-  </section>
-
   <section>
     <div class="wrap">
       <h2>こんなアプリです</h2>
@@ -392,12 +328,7 @@
       <h2>さっそく始める</h2>
       <div class="buttons">
         <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.karaagesoft.sudoku&amp;pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1"><img alt="Google Play で手に入れよう" src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" width="646" height="250"></a>
-        <div class="ios-wait">
-          <b>iPhone の方はごめんなさい…。</b>
-          <span>まだ審査中です。<br>リリースされたらここに入ります！</span>
-          <a href="#iphone">審査中のテスト版なら遊べます →</a>
-          <a class="store" href="https://apps.apple.com/app/id6831991492" target="_blank" rel="noopener">App Store のページ（リリースされたら開けます）</a>
-        </div>
+        <a class="appstore-badge" href="https://apps.apple.com/app/id6831991492"><img alt="App Store からダウンロード" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83" width="250" height="83"></a>
         <a class="btn btn-sub" href="https://karaage-soft-expo-app.expo.app/" target="_blank" rel="noopener">ブラウザで遊ぶ</a>
       </div>
     </div>
