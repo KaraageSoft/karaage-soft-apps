@@ -127,11 +127,13 @@
     <h2>開くページ</h2>
     <div class="links">
       <a class="link primary" href="https://karaage-soft-expo-app.expo.app/" target="_blank" rel="noopener"><b>最新のブラウザ版</b><span>karaage-soft-expo-app.expo.app</span></a>
+      <a class="link" href="https://karaage-soft-expo-app.expo.app/?log=1" target="_blank" rel="noopener"><b>ブラウザ版（操作の記録つき・レビュー用）</b><span>右上の「ログ」からコピーして指摘に貼る</span></a>
       <a class="link" href="../" target="_blank" rel="noopener"><b>紹介ページ</b><span>karaagesoft.github.io/karaage-soft-apps/sudoku/</span></a>
       <a class="link" href="https://play.google.com/store/apps/details?id=com.karaagesoft.sudoku" target="_blank" rel="noopener"><b>Google Play</b><span>内部テストの版は Play ストアのアプリから</span></a>
       <div class="link"><b>iPhone（TestFlight）</b><span>TestFlight のアプリから入れます</span></div>
     </div>
     <p class="small">ブラウザ版は <code>npx eas-cli deploy --prod</code> で出した最新の版です。</p>
+    <p class="small">「操作の記録つき」で一度開くと、そのブラウザでは押したマス・数字・ボタン、入った数字・消えたメモ、保存、点数などを記録し続けます（記録はそのブラウザの中だけ。どこにも送りません）。気になることがあったら、画面の右上の「ログ」→「コピー」で、指摘やメールに貼ってください。やめるときは、リンクの最後を <code>?log=0</code> にして開くと、記録も消えます。</p>
   </div>
 
   <div class="row filters" role="group" aria-label="絞り込み">
