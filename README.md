@@ -13,6 +13,7 @@ GitHub Pages で配信する。**アプリのソースはここには置かな�
 | --- | --- | --- |
 | `index.html` | 入口。アプリの一覧 | https://karaagesoft.github.io/karaage-soft-apps/ |
 | `sudoku/privacy-policy.html` | 数独のお勉強 プライバシーポリシー | https://karaagesoft.github.io/karaage-soft-apps/sudoku/privacy-policy.html |
+| `googleebe0468d7cd44ba4.html` | Google Search Console の所有権の確認（2026-12-17）。**消さない・中身も変えない**（消すと確認が外れる）。元はここだけ（アプリ側には無い） | https://karaagesoft.github.io/karaage-soft-apps/googleebe0468d7cd44ba4.html |
 
 アプリが増えたら、`<アプリ名>/` を足していく。
 
