@@ -23,6 +23,9 @@
     2026-12-08：ブラウザ版を 1.1.3 に（メモの入れ方の吹き出し・横長のマスの画像の取り込みほか。Android はまだ 1.1.2 なので「先に入れた版」と添える）
     2026-12-16：Android とブラウザ版は 1.1.3（Android は 12-16 に Play で出した。同じ版なので「先に入れた版」の添え書きは外した）。
     iPhone は App Store の 1.1.2 のまま。1.1.3（初めての多言語）は 12-16 に審査へ出したので「1.1.3 は審査中」と添える（ユーザー）。通ったら 1.1.3 に
+  ・2026-12-17：検索のために canonical・og:url・構造化データ（JSON-LD の SoftwareApplication）を足した（Google Search Console に登録した）。
+    JSON-LD に版の番号と評価は書かない（版は出すたびに直さなくてよいように。評価の星を自分で書くのは Google の決まりに反する）。
+    値段は 0（無料・広告あり）。ストアの値段を変えたら、ここも直す
 -->
 <html lang="ja">
 <head>
@@ -33,6 +36,27 @@
 <meta property="og:title" content="数独のお勉強 － ヒントで解き方を覚える">
 <meta property="og:description" content="ヒントが盤面を光らせ、なぜそこに入るのかを1行ずつ説明。広告で待たされず、テンポよく解き方が身につく数独。">
 <meta property="og:image" content="https://karaagesoft.github.io/karaage-soft-apps/sudoku/img/icon.png">
+<meta property="og:url" content="https://karaagesoft.github.io/karaage-soft-apps/sudoku/">
+<link rel="canonical" href="https://karaagesoft.github.io/karaage-soft-apps/sudoku/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "数独のお勉強",
+  "alternateName": "Sudoku Practice",
+  "description": "ヒントが盤面を光らせ、なぜそこに入るのかを1行ずつ説明する数独アプリ。",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Android, iOS, Web",
+  "url": "https://karaagesoft.github.io/karaage-soft-apps/sudoku/",
+  "image": "https://karaagesoft.github.io/karaage-soft-apps/sudoku/img/icon.png",
+  "installUrl": [
+    "https://play.google.com/store/apps/details?id=com.karaagesoft.sudoku",
+    "https://apps.apple.com/jp/app/id6831991492"
+  ],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Organization", "name": "Karaage Soft", "url": "https://karaagesoft.github.io/karaage-soft-apps/" }
+}
+</script>
 <link rel="icon" href="img/icon.png">
 <style>
   :root {

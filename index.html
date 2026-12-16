@@ -2,12 +2,17 @@
 <!--
   入口。アプリが増えたら、下のリストに1行足す。
   中身はリンクだけなので、凝らない。
+  2026-12-17：検索で見つけてもらうために、アプリの説明の1文・meta description・canonical を足し、
+  紹介ページへのリンクの字にアプリの名前を入れた（Google Search Console に登録した。入口は検索に載っているので、
+  ここからのリンクで紹介ページを見つけてもらう）。
 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karaage Soft</title>
+<title>Karaage Soft（からあげソフト）</title>
+<meta name="description" content="からあげソフト（Karaage Soft）のアプリの一覧です。「数独のお勉強（Sudoku Practice）」は、ヒントが盤面を光らせて、なぜそこに入るのかを1行ずつ教える数独アプリです。">
+<link rel="canonical" href="https://karaagesoft.github.io/karaage-soft-apps/">
 <style>
   :root {
     --bg: #fbf9f3;
@@ -46,6 +51,7 @@
   .sub { color: var(--muted); margin: 0 0 3rem; }
   h2 { font-size: 1.1rem; margin: 2.5rem 0 .25rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
   ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+  .desc { margin: .25rem 0 0; }
   li { margin: .35rem 0; }
   a { color: var(--link); }
   footer { color: var(--muted); font-size: .9rem; margin-top: 4rem; }
@@ -57,8 +63,10 @@
   <p class="sub">からあげソフト</p>
 
   <h2>数独のお勉強 <span style="color:var(--muted);font-size:.9rem">Sudoku Practice</span></h2>
+  <p class="desc">ヒントが盤面を光らせて、なぜそこに入るのかを1行ずつ教える数独アプリ。Android・iPhone・ブラウザで遊べます（24言語）。<br>
+  A sudoku app whose hints light up the board and explain each step, one line at a time. Play on Android, iPhone or in your browser.</p>
   <ul>
-    <li><a href="sudoku/">アプリの紹介 / About the app</a></li>
+    <li><a href="sudoku/">数独のお勉強 － アプリの紹介 / About Sudoku Practice</a></li>
     <li><a href="sudoku/privacy-policy.html">プライバシーポリシー / Privacy Policy</a></li>
   </ul>
 

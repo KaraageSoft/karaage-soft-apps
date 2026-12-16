@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  検索エンジン向けのページの一覧（2026-12-17。Google Search Console の「サイトマップ」から送る）。
+  ページを足したら、ここにも足す。台帳（sudoku/test/）は入れない（検索に出さない。台帳の側にも noindex がある）。
+  lastmod は書かない（ページを直すたびに書き換えるのを忘れると、かえって当てにならなくなるため）。
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://karaagesoft.github.io/karaage-soft-apps/</loc></url>
+  <url><loc>https://karaagesoft.github.io/karaage-soft-apps/sudoku/</loc></url>
+  <url><loc>https://karaagesoft.github.io/karaage-soft-apps/sudoku/privacy-policy.html</loc></url>
+</urlset>
