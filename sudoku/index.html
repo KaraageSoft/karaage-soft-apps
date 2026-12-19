@@ -28,6 +28,8 @@
     値段は 0（無料・広告あり）。ストアの値段を変えたら、ここも直す
   ・2026-12-19：収録している解き方を全部の名前で並べた（53。アプリの見出しに出る名前の数）。※の3つは 1.1.4 から（ユーザー）。
     1.1.4 を出したら、※と一覧の下の1行を外し、上の「50種類以上」を「53種類」に
+  ・2026-12-19：「これから作るもの」（TODO）の欄を足した。中身は todo.json で、アプリのタイトルの★の窓も同じファイルを読む。
+    予定を変えたら todo.json だけを直し、updated の日付も直す（アプリの版は上げなくてよい）。jp と en は必ず書く
 -->
 <html lang="ja">
 <head>
@@ -410,6 +412,15 @@
     </div>
   </section>
 
+  <section id="todo" hidden>
+    <div class="wrap">
+      <h2>これから作るもの</h2>
+      <p>アプリに足したいもの・直したいものの一覧です。予定は変わることがあります。</p>
+      <div id="todo-list"></div>
+      <p class="note" id="todo-updated"></p>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
       <h2>さっそく始める</h2>
@@ -434,5 +445,28 @@
   </div>
 </footer>
 
+<script>
+// これから作るもの。読めなければ、欄ごと出さない
+fetch('todo.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (data) {
+  var titles = { doing: '作っているところ', next: '次にやりたいこと', idea: '考えていること', done: 'できたもの' };
+  var box = document.getElementById('todo-list');
+  Object.keys(titles).forEach(function (state) {
+    var items = data.items.filter(function (item) { return item.state === state; });
+    if (items.length === 0) return;
+    var h = document.createElement('h3');
+    h.textContent = titles[state];
+    var ul = document.createElement('ul');
+    items.forEach(function (item) {
+      var li = document.createElement('li');
+      li.textContent = item.text.jp;
+      ul.appendChild(li);
+    });
+    box.appendChild(h);
+    box.appendChild(ul);
+  });
+  document.getElementById('todo-updated').textContent = '更新日 ' + data.updated;
+  document.getElementById('todo').hidden = false;
+}).catch(function () {});
+</script>
 </body>
 </html>
