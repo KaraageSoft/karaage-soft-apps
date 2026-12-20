@@ -451,6 +451,8 @@
 // これから作るもの。読めなければ、欄ごと出さない
 fetch('todo.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (data) {
   var titles = { doing: '作っているところ', next: '次にやりたいこと', idea: '考えていること', request: 'いただいているご要望', done: 'できたもの' };
+  // 作っているところを入れる予定の版（todo.json の doingVersion）
+  if (data.doingVersion) titles.doing += '（' + data.doingVersion + '）';
   var box = document.getElementById('todo-list');
   Object.keys(titles).forEach(function (state) {
     var items = data.items.filter(function (item) { return item.state === state; });

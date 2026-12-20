@@ -1,5 +1,6 @@
 {
   "updated": "2026-12-20",
+  "doingVersion": "1.1.4",
   "items": [
     {"state":"doing","text":{"jp":"新しい解き方「BUG+2」と、盤面の一部だけで成り立つ「BUG Lite」","en":"New techniques: BUG+2, and BUG Lite, which works on just part of the grid"}},
     {"state":"doing","text":{"jp":"ヒントボタンの並びを見直して、探しやすく","en":"A tidier layout for the hint buttons"}},
