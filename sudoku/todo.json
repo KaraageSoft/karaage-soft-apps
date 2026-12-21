@@ -1,11 +1,8 @@
 {
-  "updated": "2026-12-20",
-  "doingVersion": "1.1.4",
+  "updated": "2026-12-21",
+  "doingVersion": "1.1.5",
   "items": [
-    {"state":"doing","text":{"jp":"新しい解き方「BUG+2」と、盤面の一部だけで成り立つ「BUG Lite」","en":"New techniques: BUG+2, and BUG Lite, which works on just part of the grid"}},
-    {"state":"doing","text":{"jp":"ヒントボタンの並びを見直して、探しやすく","en":"A tidier layout for the hint buttons"}},
-    {"state":"doing","text":{"jp":"ユニークレクタングルの説明を、タイプごとに詳しく","en":"More detailed explanations for each type of Unique Rectangle"}},
-    {"state":"doing","text":{"jp":"画像の取り込みで、読める盤面の形を増やす","en":"Importing puzzles from more kinds of images"}},
+    {"state":"doing","text":{"jp":"メモ系の操作をチュートリアルを読まなくても直感的に操作できるように考慮中","en":"Working on making the notes controls intuitive, even without reading the tutorial"}},
     {"state":"next","text":{"jp":"初めての方にも、チェックの結果やボタンの色の意味が分かるように","en":"Clearer check results and button colors for first-time players"}},
     {"state":"next","text":{"jp":"画像を取り込めるサイトの紹介","en":"A list of sites whose puzzles you can import as images"}},
     {"state":"idea","text":{"jp":"解き方を1つ選んで、その手だけを練習する","en":"Pick one technique and practice just that"}},
