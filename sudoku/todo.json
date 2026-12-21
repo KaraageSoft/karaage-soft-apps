@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "doingVersion": "1.1.5",
   "items": [
     {"state":"doing","text":{"jp":"メモ系の操作をチュートリアルを読まなくても直感的に操作できるように考慮中","en":"Working on making the notes controls intuitive, even without reading the tutorial"}},
@@ -8,6 +8,11 @@
     {"state":"idea","text":{"jp":"解き方を1つ選んで、その手だけを練習する","en":"Pick one technique and practice just that"}},
     {"state":"idea","text":{"jp":"問題を作る画面で、解く手順を1手ずつ表示する","en":"Show the solving steps one by one in the puzzle editor"}},
     {"state":"request","text":{"jp":"対戦機能","en":"A versus mode"}},
-    {"state":"request","text":{"jp":"動作の高速化","en":"Faster performance"}}
+    {"state":"request","text":{"jp":"動作の高速化","en":"Faster performance"}},
+    {"state":"done","text":{"jp":"下の4つを 1.1.4 に入れました。Android とブラウザ版は公開中、iPhone 版はこれから出します","en":"The four items below are in version 1.1.4. It is out now on Android and the web, and is coming to iPhone"}},
+    {"state":"done","text":{"jp":"新しい解き方「BUG+2」と、盤面の一部だけで成り立つ「BUG Lite」","en":"New techniques: BUG+2, and BUG Lite, which works on just part of the grid"}},
+    {"state":"done","text":{"jp":"ヒントボタンの並びを見直して、探しやすく","en":"A tidier layout for the hint buttons"}},
+    {"state":"done","text":{"jp":"ユニークレクタングルの説明を、タイプごとに詳しく","en":"More detailed explanations for each type of Unique Rectangle"}},
+    {"state":"done","text":{"jp":"画像の取り込みで、読める盤面の形を増やす","en":"Importing puzzles from more kinds of images"}}
   ]
 }
