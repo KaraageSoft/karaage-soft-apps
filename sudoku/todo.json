@@ -10,7 +10,7 @@
     {"state":"idea","text":{"jp":"問題を作る画面で、解く手順を1手ずつ表示する","en":"Show the solving steps one by one in the puzzle editor"}},
     {"state":"request","text":{"jp":"対戦機能","en":"A versus mode"}},
     {"state":"request","text":{"jp":"動作の高速化","en":"Faster performance"}},
-    {"state":"done","text":{"jp":"1.1.4 は、Android とブラウザ版で公開中です。iPhone 版（今は 1.1.3）は審査中です","en":"Version 1.1.4 is out now on Android and the web. The iPhone version (now 1.1.3) is in review"}},
+    {"state":"done","text":{"jp":"1.1.4 の iPhone 版は審査中です（今は 1.1.3）","en":"Version 1.1.4 for iPhone is in review (now 1.1.3)"}},
     {"state":"done","text":{"jp":"1.1.4：新しい解き方「BUG+2」と、盤面の一部だけで成り立つ「BUG Lite」","en":"1.1.4: New techniques: BUG+2, and BUG Lite, which works on just part of the grid"}},
     {"state":"done","text":{"jp":"1.1.4：ヒントボタンの並びを見直して、探しやすく","en":"1.1.4: A tidier layout for the hint buttons"}},
     {"state":"done","text":{"jp":"1.1.4：ユニークレクタングルの説明を、タイプごとに詳しく","en":"1.1.4: More detailed explanations for each type of Unique Rectangle"}},
