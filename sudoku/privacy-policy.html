@@ -47,6 +47,7 @@
   main { max-width: 42rem; margin: 0 auto; padding: 3rem 16px 5rem; }
   h1 { font-size: 1.5rem; line-height: 1.4; margin: 0 0 .25rem; }
   h2 { font-size: 1.05rem; margin: 2.5rem 0 .5rem; }
+  h3 { font-size: 1rem; margin: 1.75rem 0 .5rem; }
   .updated { color: var(--muted); font-size: .9rem; margin: 0 0 2rem; }
   .lead { margin: 0 0 2rem; }
   p { margin: 0 0 1rem; }
@@ -63,7 +64,7 @@
 
 <p class="lang">日本語</p>
 <h1>数独のお勉強　プライバシーポリシー</h1>
-<p class="updated">最終更新日：2026年11月28日</p>
+<p class="updated">最終更新日：2026年12月24日</p>
 
 <p class="lead">からあげソフト（以下「当方」）は、モバイルアプリ「数独のお勉強」（以下「本アプリ」）における利用者の情報の取り扱いについて、以下のとおり定めます。</p>
 
@@ -72,14 +73,14 @@
 <p>本アプリが保存する情報（解いた難易度、得点、設定、解きかけの盤面など）は、利用者の端末内に保存されます。これらは本アプリを削除すると端末から消去されます。</p>
 <p>「問題を作る」画面で画像（スクリーンショットや写真）から問題を取り込む場合、選んだ画像は、数独の盤面を読み取るためだけに、利用者の端末の中で使います。本アプリが読み取るのは利用者が選んだ画像だけで、当方のサーバーや第三者へ送信することはなく、解きかけの盤面などと一緒に保存することもありません。</p>
 <p>タイトル画面の★から「これから作るもの」を開くと、当方の公式サイト（GitHub 社のサービスを利用しています）から一覧を読み込みます。このとき利用者の情報は送信しませんが、通信のために必要な IP アドレスなどは、GitHub 社に伝わります。</p>
-<p>ただし「今日のテスト」を利用した場合に限り、順位と偏差値を集計するため、次の情報を当方のサーバー（Cloudflare 社のサービスを利用しています）へ送信します。</p>
+<p>ただし「今日のテスト」を利用した場合に限り、順位と偏差値を集計するため、次の情報を当方のサーバー（Cloudflare 社のサービスを利用しています）へ送信します。送信する内容は、初めて挑戦するときの画面でお知らせし、同意をいただいてから始まります（1.1.5 以降）。</p>
 <ul>
   <li>端末ごとの番号（本アプリが無作為に作る文字列です。端末の識別子や広告識別子とは関係がなく、利用者を特定することはできません）</li>
   <li>問題の日付と、問題を始めたこと（サーバーが受け取った時刻を記録します）</li>
   <li>解き終えた盤面と、ヒント・チェックを使った量（点数の計算に使います）</li>
 </ul>
 <p>これらは順位と偏差値の集計にのみ使います。ほかの利用者に個別の結果や番号を見せることはなく、表示するのは参加人数・平均などの集計と、ご自身の順位だけです。第三者への提供や販売は行いません。送信された結果は、およそ1年2か月（その月と前の13か月）を過ぎたものから消去します。本アプリを削除すると端末の番号も消えるため、それ以降、送信済みの結果を利用者と結びつけることはできません。</p>
-<p>また、本アプリをよりよくするため、「今日のテスト」を解き終えたときに、次の利用状況を上記の端末ごとの番号とあわせて当方のサーバーへ送信します。</p>
+<p>また、本アプリをよりよくするため、利用者が「遊び方の控えも送る」を選んだ場合に限り、「今日のテスト」を解き終えたときに、次の利用状況を上記の端末ごとの番号とあわせて当方のサーバーへ送信します（最初は送らない設定です。1.1.5 より前の版では、選ぶ欄が無く、解き終えたときに送信します）。</p>
 <ul>
   <li>解いた難易度と、どこまで進んだか（すべての段を含みます）</li>
   <li>難易度ごとの最高点・最近の平均点・解いた回数</li>
@@ -88,6 +89,14 @@
 </ul>
 <p>これらは、どの難易度や解き方でつまずく方が多いかを調べ、問題の難しさや説明を改善するためにのみ使います。端末ごとに最新の1件だけを残し、ほかの利用者に見せたり、第三者に提供・販売したりすることはありません。およそ1年2か月更新のないものは消去します。</p>
 <p>通信の際にIPアドレスなどの通信情報がサーバーの運用上処理されることがありますが、当方はこれを集計に使わず、保存もしません。</p>
+<h3>同意の取り消しと、送信した情報の消去</h3>
+<ul>
+  <li>「遊び方の控えも送る」は、アプリの設定の「今日のテスト」でいつでも切れます（1.1.5 以降）。切ったあとは送信しません。</li>
+  <li>「今日のテスト」に挑戦しなければ、始めたことや結果が送信されることはありません。</li>
+  <li>送信済みの情報を消してほしい場合は、アプリの「ゲームの説明」→「「数独のお勉強」アプリについて」→「送った記録の消去を頼む」からメールをお送りください（1.1.5 以降）。記録を探すために、端末ごとの番号がメールに入ります。番号が一致する結果・順位・遊び方の控えを、遅滞なく消去します。</li>
+  <li>1.1.5 より前の版には、このボタンがありません。更新したあとにお送りいただくか、下記7の宛先へご連絡ください。端末ごとの番号は、更新しても変わりません。</li>
+</ul>
+<p>いただいたメールアドレスと番号は、消去とそのご連絡にのみ使います。本アプリを削除したあとは番号が分からなくなり、当方でも記録を探せません。消去を希望される場合は、削除の前にお知らせください。</p>
 
 <h2>2. 広告について</h2>
 <p>本アプリは、Google が提供する広告配信サービス「Google AdMob」を利用して広告を表示することがあります。AdMob は、広告の配信のために広告識別子などの情報を取得する場合があります。取得される情報の内容と利用目的については、Google のプライバシーポリシーをご確認ください。</p>
@@ -119,7 +128,7 @@
 
 <p class="lang">English</p>
 <h1>Sudoku Practice — Privacy Policy</h1>
-<p class="updated">Last updated: 28 November 2026</p>
+<p class="updated">Last updated: 24 December 2026</p>
 
 <p class="lead">This policy describes how Karaage Soft ("we") handles information in the mobile application Sudoku Practice ("the app").</p>
 
@@ -128,14 +137,14 @@
 <p>Everything the app saves — the difficulties you have cleared, your scores, your settings and any puzzle in progress — is stored on your own device. It is deleted from your device when you uninstall the app.</p>
 <p>If you import a puzzle from an image (a screenshot or a photo) on the Build a puzzle screen, the image you choose is used only on your device, and only to read the sudoku grid. The app reads only the image you choose. It never sends the image to our server or to any third party, and does not save it with your puzzles in progress.</p>
 <p>When you open “What’s coming” from the ★ on the title screen, the app loads the list from our official website (hosted on GitHub’s services). The app does not send any information about you, but GitHub receives what is needed for the connection, such as your IP address.</p>
-<p>The one exception is Today's Test. When you use it, the app sends the following to our server (which runs on Cloudflare's services) so that ranks and standard scores can be calculated:</p>
+<p>The one exception is Today's Test. When you use it, the app sends the following to our server (which runs on Cloudflare's services) so that ranks and standard scores can be calculated. From version 1.1.5, the app shows you what is sent, and asks you to agree, before your first test:</p>
 <ul>
   <li>A per-device number, which the app generates at random. It is unrelated to your device identifiers or advertising identifier and cannot identify you.</li>
   <li>The date of the puzzle and the fact that you started it (the server records when it was received).</li>
   <li>The completed board and how much you used hints and Check (used to calculate your score).</li>
 </ul>
 <p>We use this only to calculate ranks and standard scores. Individual results and numbers are never shown to other users; the app shows only totals such as the number of participants and the average, together with your own rank. We do not share or sell this information. Results that have been sent are deleted after about fourteen months (the current month and the thirteen before it). Uninstalling the app deletes the per-device number, after which results already sent can no longer be linked to you.</p>
-<p>To help us improve the app, when you finish a Today's Test puzzle the app also sends the following usage information to our server, together with the per-device number above:</p>
+<p>To help us improve the app, and only if you choose &quot;Also send play data&quot;, the app also sends the following usage information to our server, together with the per-device number above, when you finish a Today's Test puzzle. This is off by default. (Versions before 1.1.5 have no such choice and send it when you finish.)</p>
 <ul>
   <li>Which difficulties you have cleared and how far you have progressed (including all levels)</li>
   <li>For each difficulty, your best score, your recent average score and how many times you have solved it</li>
@@ -144,6 +153,14 @@
 </ul>
 <p>We use this only to find out which difficulties and techniques people tend to get stuck on, so that we can improve the puzzles and explanations. We keep only the latest record for each device, never show it to other users, and do not share or sell it. Records that have not been updated for about fourteen months are deleted.</p>
 <p>Network information such as your IP address may be processed while the server handles a request. We do not use it for the calculation and do not store it.</p>
+<h3>Withdrawing consent and deleting what was sent</h3>
+<ul>
+  <li>You can turn off &quot;Also send play data&quot; at any time under Today's test in the app's settings (version 1.1.5 or later). Nothing more is sent after that.</li>
+  <li>If you do not take Today's Test, the app does not send that you started or your result.</li>
+  <li>To have information already sent deleted, email us from How to play → About &quot;Sudoku Practice&quot; → &quot;Ask us to delete my records&quot; (version 1.1.5 or later). The per-device number is added to the email so that we can find the records. We will delete the matching results, ranks and play data without undue delay.</li>
+  <li>Versions before 1.1.5 do not have this button. Please send your request after updating, or contact us at the address in section 7. Updating does not change your per-device number.</li>
+</ul>
+<p>We use your email address and the number only to delete the records and to reply to you. Once you uninstall the app, the number is gone and we can no longer find your records, so please contact us before uninstalling.</p>
 
 <h2>2. Advertising</h2>
 <p>The app may display advertisements through Google AdMob. AdMob may collect information such as an advertising identifier in order to deliver ads. For what is collected and why, please see Google's own policy.</p>
