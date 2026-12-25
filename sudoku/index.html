@@ -27,6 +27,7 @@
     2026-12-21：Android も 1.1.4（ユーザーが Play で出した）。同じ版なので添え書きを外した。iPhone は 1.1.3 の審査が終わるまでそのまま
     2026-12-23：iPhone を 1.1.3 に（12-22 に審査が通って公開。初めての多言語）。1.1.4 は 12-23 に審査へ出したので「1.1.4 は審査中」と添える（ユーザー）。通ったら 1.1.4 に
     2026-12-24：iPhone も 1.1.4（審査が通って公開）。「審査中」の添え書きを外した
+    2026-12-25：ブラウザ版を 1.1.5 に（12-22 から調整中として先に出している。アプリの表示と同じ「調整中」も添える）
   ・2026-12-17：検索のために canonical・og:url・構造化データ（JSON-LD の SoftwareApplication）を足した（Google Search Console に登録した）。
     JSON-LD に版の番号と評価は書かない（版は出すたびに直さなくてよいように。評価の星を自分で書くのは Google の決まりに反する）。
     値段は 0（無料・広告あり）。ストアの値段を変えたら、ここも直す
@@ -36,6 +37,10 @@
   ・2026-12-19：「これから作るもの」（TODO）の欄を足した。中身は todo.json で、アプリのタイトルの★の窓も同じファイルを読む。
     予定を変えたら todo.json だけを直し、updated の日付も直す（アプリの版は上げなくてよい）。jp と en は必ず書く
     2026-12-20：「いただいているご要望」（state: request）の欄を足した（ユーザー）。アプリは 1.1.4 のこの日の直しから読める（前のものは、この欄だけ出さない）
+  ・2026-12-25：文言の見直し（ユーザーの指示）。アプリの今の作りと違っていた所を直した：ボタンの名前（この答えを反映する）・
+    ヒントを見る／答えを見る・今日のテストの開き方と点数の出る時・通知はアプリ版だけ・ほぼロック集合（ALS の日本語の呼び名）。
+    バッジを置いているので、Apple の商標の1行も足した。ボタンの名前や開き方を変えたら、ここも直す。
+    App Store のバッジの画像は、Apple が置き場所を移していた（前のアドレスは移った先へ送られる）ので、新しいアドレスにした
 -->
 <html lang="ja">
 <head>
@@ -233,7 +238,7 @@
       </ul>
       <div class="buttons">
         <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.karaagesoft.sudoku&amp;pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1"><img alt="Google Play で手に入れよう" src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" width="646" height="250"></a>
-        <a class="appstore-badge" href="https://apps.apple.com/jp/app/id6831991492"><img alt="App Store からダウンロード" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83" width="250" height="83"></a>
+        <a class="appstore-badge" href="https://apps.apple.com/jp/app/id6831991492"><img alt="App Store からダウンロード" src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83" width="250" height="83"></a>
         <a class="btn btn-sub" href="https://karaage-soft-expo-app.expo.app/" target="_blank" rel="noopener">ブラウザで遊ぶ</a>
       </div>
       <div class="versions">
@@ -241,7 +246,7 @@
         <ul>
           <li><b>Android</b><span>1.1.4（Google Play）</span></li>
           <li><b>iPhone</b><span>1.1.4</span></li>
-          <li><b>ブラウザ</b><span>1.1.4</span></li>
+          <li><b>ブラウザ</b><span>1.1.5（調整中・先に入れた版）</span></li>
         </ul>
       </div>
       <p class="note">Android・iPhone 版は無料（広告あり）。ブラウザ版はパソコンやタブレット、スマートフォンでそのまま試せます。ブラウザ版には、新しい機能を先に入れることがあります。</p>
@@ -261,17 +266,17 @@
         <div class="card">
           <div class="icon">光</div>
           <h3>ヒントが理由を教える</h3>
-          <p>行き詰まったらヒントボタン。盤面が光る順番と説明の行が対応しているので、目で追うだけで筋道がたどれます。読んでから「このヒントを反映する」を押せば、そのとおりに入力されます。</p>
+          <p>行き詰まったらヒントボタン。「ヒントを見る」は注目するところだけを光らせ、「答えを見る」は理由を1行ずつ説明します。盤面が光る順番と説明の行が対応しているので、目で追うだけで筋道がたどれます。「この答えを反映する」を押せば、そのとおりに入力されます。</p>
         </div>
         <div class="card">
           <div class="icon">図</div>
           <h3>解き方を図で覚える</h3>
-          <p>N国同盟、X-ウィング、ユニークレクタングル、カラー、ALS…。どの解き方にも、本物の盤面の図つきの説明があります。図を押すと大きくなり、払って次の図へ進めます。</p>
+          <p>N国同盟、X-ウィング、ユニークレクタングル、カラー、ほぼロック集合（ALS）…。どの解き方にも、本物の盤面の図つきの説明があります。図を押すと大きくなり、払って次の図へ進めます。</p>
         </div>
         <div class="card">
           <div class="icon">速</div>
           <h3>テンポよく解ける</h3>
-          <p>操作のたびに広告を見せられることはありません。メモの自動消去や、数字の入らないマスの色分けで、考えることだけに集中できます。</p>
+          <p>操作のたびに広告を見せられることはありません。メモの自動消去や、数字を入れられるマス・入らないマスの色分けで、考えることだけに集中できます。</p>
         </div>
       </div>
     </div>
@@ -299,7 +304,7 @@
       <ol class="levels">
         <li><b>超簡単</b><span>メモなしで埋める</span></li>
         <li><b>簡単</b><span>埋めるヒントで解く</span></li>
-        <li><b>普通</b><span>ポインティングまで</span></li>
+        <li><b>普通</b><span>ポインティングなど</span></li>
         <li><b>難しい</b><span>N国同盟・X-ウィングなど</span></li>
         <li><b>超難しい</b><span>カラー・Y-ウィングなど</span></li>
       </ol>
@@ -313,11 +318,11 @@
     <div class="wrap two">
       <div>
         <h2>毎日1問「今日のテスト」</h2>
-        <p>毎日、みんなと同じ1問に挑戦。翌日には点数・偏差値・順位が分かります。過去の問題はカレンダーから復習でき、100点の日はメダルに変わります。好きな時刻に通知でお知らせすることもできます。</p>
+        <p>毎日、みんなと同じ1問に挑戦。通常モードの「普通」を解くと開きます。点数は解き終わってすぐ、偏差値と順位は翌日に分かります。過去の問題はカレンダーから復習でき、100点の日はメダルに変わります。Android・iPhone 版では、好きな時刻に通知でお知らせすることもできます。</p>
       </div>
       <div>
         <h2>4本のチュートリアル</h2>
-        <p>数字を入れる・ヒントを使う・メモを使う・難しいを解く。指が動くところを見せながら進むので、読むだけで終わりません。難易度を初めて選んだときに自動で始まり、いつでも受け直せます。</p>
+        <p>数字を入れる・ヒントを使う・メモを使う・難しいを解く。指が動くところを見せながら進むので、読むだけで終わりません。難易度を初めて選んだときに自動で始まり、予習でいつでも受け直せます。とばしても、はじめのうちは問題を始めるときに数字の入れ方とメモの消し方が出るので、安心して始められます。</p>
       </div>
     </div>
   </section>
@@ -409,8 +414,8 @@
       <div class="tech-group">
         <h3>上級</h3>
         <div class="chips">
-          <span class="chip">ALS-XZ</span>
-          <span class="chip">ALS-XY-ウィング</span>
+          <span class="chip">ほぼロック集合-XZ（ALS-XZ）</span>
+          <span class="chip">ほぼロック集合-XY-ウィング（ALS-XY-Wing）</span>
           <span class="chip">スー・ド・コック</span>
         </div>
       </div>
@@ -432,7 +437,7 @@
       <h2>さっそく始める</h2>
       <div class="buttons">
         <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.karaagesoft.sudoku&amp;pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1"><img alt="Google Play で手に入れよう" src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" width="646" height="250"></a>
-        <a class="appstore-badge" href="https://apps.apple.com/jp/app/id6831991492"><img alt="App Store からダウンロード" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83" width="250" height="83"></a>
+        <a class="appstore-badge" href="https://apps.apple.com/jp/app/id6831991492"><img alt="App Store からダウンロード" src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83" width="250" height="83"></a>
         <a class="btn btn-sub" href="https://karaage-soft-expo-app.expo.app/" target="_blank" rel="noopener">ブラウザで遊ぶ</a>
       </div>
     </div>
@@ -446,7 +451,8 @@
       <li><a href="../">Karaage Soft のトップ</a></li>
       <li><a href="mailto:karaagesoft@gmail.com">お問い合わせ（karaagesoft@gmail.com）</a></li>
     </ul>
-    <p>Google Play および Google Play ロゴは Google LLC の商標です。</p>
+    <p>Google Play および Google Play ロゴは Google LLC の商標です。<br>
+    Apple、Apple のロゴ、iPhone は、米国およびその他の国で登録された Apple Inc. の商標です。App Store は、米国およびその他の国で登録された Apple Inc. のサービスマークです。</p>
     <p>© Karaage Soft</p>
   </div>
 </footer>
