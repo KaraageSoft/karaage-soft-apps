@@ -1,7 +1,8 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "doingVersion": "1.1.5",
   "items": [
+    {"state":"doing","text":{"jp":"盤面の色味と操作感の調整。ブラウザ版でテスト中です。ご意見をお待ちしております","en":"Adjusting the board colours and the feel of the controls. We're testing them in the web version and would love your feedback"}},
     {"state":"doing","text":{"jp":"メモ系の操作をチュートリアルを読まなくても直感的に操作できるように考慮中","en":"Working on making the notes controls intuitive, even without reading the tutorial"}},
     {"state":"doing","text":{"jp":"メモの動かし方で悩んでいます。入力モードとメモモードを毎回ボタンで切り替えるより、今の動きのほうがスピーディーで動かしやすいと考えています。ただ、操作があまり直感的ではなく、ご不便をおかけしています。ご意見や改善案をお待ちしております","en":"We are still thinking about how notes should work. We find the current way faster than switching between entry and notes modes with a button every time, but it is not very intuitive, and we are sorry for the trouble. Your opinions and ideas are very welcome"}},
     {"state":"next","text":{"jp":"初めての方にも、チェックの結果やボタンの色の意味が分かるように","en":"Clearer check results and button colors for first-time players"}},

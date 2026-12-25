@@ -27,6 +27,9 @@
     2026-12-21：Android も 1.1.4（ユーザーが Play で出した）。同じ版なので添え書きを外した。iPhone は 1.1.3 の審査が終わるまでそのまま
     2026-12-23：iPhone を 1.1.3 に（12-22 に審査が通って公開。初めての多言語）。1.1.4 は 12-23 に審査へ出したので「1.1.4 は審査中」と添える（ユーザー）。通ったら 1.1.4 に
     2026-12-24：iPhone も 1.1.4（審査が通って公開）。「審査中」の添え書きを外した
+    2026-12-26：ブラウザ版は 1.1.5（テスト中）。すぐ下に「色味と操作感のテスト中です」の欄を足した（ユーザーの指示：色味・操作感の
+    テスト中であることと、ご意見をお聞きしたいことを書く）。文と4つの色は、アプリを開いたときのお知らせの窓と同じ。
+    1.1.5 を出し切ったら、この欄（.testing）を消して、ブラウザの版の「テスト中」も外す。todo.json の「色味と操作感のテスト中」の行も「できたもの」へ
   ・2026-12-17：検索のために canonical・og:url・構造化データ（JSON-LD の SoftwareApplication）を足した（Google Search Console に登録した）。
     JSON-LD に版の番号と評価は書かない（版は出すたびに直さなくてよいように。評価の星を自分で書くのは Google の決まりに反する）。
     値段は 0（無料・広告あり）。ストアの値段を変えたら、ここも直す
@@ -155,6 +158,16 @@
   .versions li { display: flex; gap: .75rem; align-items: baseline; }
   .versions li b { min-width: 4.6rem; }
   .versions li span { color: var(--muted); }
+  /* テスト中のお知らせ（2026-12-26）。色のマスは、アプリの標準の色のまま（暗い画面でも同じ） */
+  .testing { margin: 1.25rem 0 0; padding: 1rem 1.1rem; background: var(--card); border: 2px solid var(--accent); border-radius: 14px; font-size: .9rem; word-break: auto-phrase; text-wrap: pretty; }
+  .testing-title { display: block; font-size: 1.05rem; line-height: 1.5; }
+  .testing p { margin: .3rem 0 0; }
+  .testing-head { font-weight: 700; font-size: .9rem; color: var(--link); }
+  .testing p.testing-head { margin-top: .8rem; }
+  .testing ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+  .testing .cells { list-style: none; padding: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: .4rem 1rem; }
+  .testing .cells li { display: flex; align-items: center; gap: .4rem; line-height: 1.4; margin: 0; }
+  .testing .cells i { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border: 1px solid #8a8577; color: #000; font-style: normal; display: grid; place-items: center; line-height: 1; }
   .qr-card {
     justify-self: center; text-align: center;
     background: var(--card); border-radius: 16px; padding: 1.25rem; box-shadow: var(--shadow);
@@ -241,8 +254,26 @@
         <ul>
           <li><b>Android</b><span>1.1.4（Google Play）</span></li>
           <li><b>iPhone</b><span>1.1.4</span></li>
-          <li><b>ブラウザ</b><span>1.1.4</span></li>
+          <li><b>ブラウザ</b><span>1.1.5（テスト中）</span></li>
         </ul>
+      </div>
+      <div class="testing">
+        <b class="testing-title">色味と操作感のテスト中です</b>
+        <p>次の版（1.1.5）に向けて、ブラウザ版で調整を続けています。遊んでみて、ご意見をぜひお聞かせください。</p>
+        <p class="testing-head">数字を選んだときのマスの色</p>
+        <ul class="cells">
+          <li><i style="background:#ffffff"></i>入れられる</li>
+          <li><i style="background:#dddddd"></i>入れられない</li>
+          <li><i style="background:#fffbe8">3</i>数字が入っている</li>
+          <li><i style="background:#c4ecb0;font-weight:800">5</i>選んでいる数字</li>
+        </ul>
+        <p class="testing-head">お聞きしたいこと</p>
+        <ul>
+          <li>マスの色は見やすいですか？</li>
+          <li>押す・なぞる動きは、思ったとおりですか？</li>
+          <li>分かりにくい所はありますか？</li>
+        </ul>
+        <p>送り先：<a href="mailto:karaagesoft@gmail.com?subject=Sudoku%20Practice%20-%20Feedback">karaagesoft@gmail.com</a>（ブラウザ版のタイトルの左下の★からも送れます）</p>
       </div>
       <p class="note">Android・iPhone 版は無料（広告あり）。ブラウザ版はパソコンやタブレット、スマートフォンでそのまま試せます。ブラウザ版には、新しい機能を先に入れることがあります。</p>
     </div>
