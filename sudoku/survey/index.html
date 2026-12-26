@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<!-- 数独のお勉強のアンケート。src/page.html から src/build.js で作ったもの（ここは直さない） -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>マスの色アンケート</title>
+<style>
+  :root {
+    --bg: #fbf9f3; --card: #ffffff; --fg: #2c2a24; --muted: #6a6555; --rule: #ddd8c8; --edge: #8a8472;
+    --accent: #2e7d32; --accent-fg: #ffffff; --soft: #e6f1e3; --link: #2f6b4f; --yellow: #fff2c4; --ng: #b3392f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1b18; --card: #26251f; --fg: #ece8dd; --muted: #a8a291; --rule: #3a382f; --edge: #837d6c;
+      --accent: #4caf50; --accent-fg: #0f1a10; --soft: #22301f; --link: #86c7a4; --yellow: #4a4430; --ng: #f08a7f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1b18; --card: #26251f; --fg: #ece8dd; --muted: #a8a291; --rule: #3a382f; --edge: #837d6c;
+    --accent: #4caf50; --accent-fg: #0f1a10; --soft: #22301f; --link: #86c7a4; --yellow: #4a4430; --ng: #f08a7f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); overflow-x: clip;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 16px; line-height: 1.7; word-break: auto-phrase;
+  }
+  [hidden] { display: none !important; }
+  .in {
+    max-width: 1000px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 12px 0 2px; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  h1 { font-size: clamp(26px, 6.6vw, 34px); line-height: 1.3; margin: 4px 0; text-wrap: balance; }
+  h2 { font-size: 20px; line-height: 1.45; margin: 0 0 12px; text-wrap: balance; }
+  h3 { font-size: 15px; line-height: 1.5; margin: 0 0 6px; }
+  p { margin-block: 0; }
+  .head { padding-bottom: 14px; }
+  .head p + p { margin-top: 2px; }
+  .small { font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .desk .small { color: var(--sub); }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { padding: 0; }
+  a { color: var(--link); }
+  .hide, label > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; }
+  label { cursor: pointer; position: relative; }
+  :focus-visible, label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; } /* 送ったあとの見出し（読み上げを移すためだけ） */
+
+  /* 1つ目：左（スマホでは上）に盤面、右（下）に色見本。地は、選んでいる画面（明るい・ダーク）の地の色にする。
+     スマホでは、色を選んでいる間も盤面が見えるように、上に貼り付ける。盤面は、画面の高さに合わせて縮める（--tall） */
+  .desk { --sub: #5b5a55; --hem: #8b8a84; --press: #ecebe6; background: var(--page); color: var(--ink); border-block: 1px solid var(--rule); }
+  .desk.dark { --sub: #b4bcc2; --hem: #75808a; --press: #2b3237; color-scheme: dark; }
+  .desk:not(.dark) { color-scheme: light; }
+  .two { --tall: calc(100vh - 420px); display: grid; gap: 14px; padding-bottom: 24px; }
+  @supports (height: 1svh) { .two { --tall: calc(100svh - 372px); } }
+  .view { display: grid; gap: 6px; background: var(--page); padding: 10px 0 8px; }
+  .fit { width: 100%; max-width: max(236px, var(--tall)); margin-inline: auto; }
+  @media (min-height: 500px) {
+    .view { position: sticky; top: 0; z-index: 1; margin-inline: -10px; padding-inline: 10px; box-shadow: 0 3px 5px var(--page); } /* 後ろを通る欄の枠が、左右や下の縁に見えないように */
+    .choose :is(input, select) { scroll-margin-top: calc(max(236px, var(--tall)) + 180px); } /* Tab で移ったとき、貼り付けた盤面の後ろに隠れないように */
+  }
+  .choose { display: grid; gap: 14px; }
+  @media (min-width: 700px) {
+    .two { --tall: calc(100vh - 340px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); align-items: start; padding-block: 14px 30px; }
+    .view { position: sticky; top: 0; margin-inline: 0; padding-inline: 0; }
+    .choose :is(input, select) { scroll-margin-top: 16px; }
+    .choose { gap: 20px; padding-top: 10px; }
+  }
+
+  /* 見る場面 */
+  .scenes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .scenes label { min-height: 40px; border-radius: 9px; background: var(--press); display: grid; place-items: center; font-size: 14px; line-height: 1.2; text-align: center; }
+  .scenes label:has(input:checked) { background: var(--ink); color: var(--page); font-weight: 700; }
+
+  /* 盤面。線の太さと字の大きさは、アプリと同じ割合（constants.ts の CELL_DIGIT_SIZE・CELL_USER_DIGIT_SIZE・CELL_DIGIT_SELECTED_SIZE）。
+     --frame は外枠とブロックの線：ふだん＝block・メモを直す間＝オレンジ・クリアの間＝赤 */
+  .board { --c: 36px; --frame: var(--block); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); aspect-ratio: 1; background: var(--frame); padding: 2px; border-radius: 8px; }
+  .board[data-scene="memo"] { --frame: var(--pickFrame); }
+  .board[data-scene="clear"] { --frame: var(--clear); }
+  .board div { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); border: 2px solid var(--frame); background: var(--line); overflow: hidden; }
+  .board div:nth-child(1) { border-top-left-radius: 6px; } .board div:nth-child(3) { border-top-right-radius: 6px; }
+  .board div:nth-child(7) { border-bottom-left-radius: 6px; } .board div:nth-child(9) { border-bottom-right-radius: 6px; }
+  .board[data-scene="hint"] div:nth-child(5) { border-color: var(--area); outline: 1px solid var(--area); z-index: 1; }
+  .board i {
+    position: relative; isolation: isolate; font-style: normal; line-height: 1; display: grid; place-items: center; overflow: hidden;
+    border: .5px solid var(--line); background: var(--empty); color: var(--digit); font-size: calc(var(--c) * .5);
+    transition: background-color .15s;
+  }
+  .board .mine { color: var(--mine); font-weight: 900; font-size: calc(var(--c) * .56); }
+  .board .filled { background: var(--filled); } .board .blocked { background: var(--blocked); } .board .open { background: var(--open); } .board .pick { background: var(--pick); }
+  .board .same { background: var(--same); font-weight: 900; font-size: calc(var(--c) * .7); }
+  .board .place { background: var(--place); color: var(--keepNote); font-size: calc(var(--c) * .7); }
+  .board .range { background: var(--range); border-color: var(--area); } .board .cause { background: var(--cause); }
+  .board .range, .board .cause { font-size: calc(var(--c) * .62); color: color-mix(in srgb, var(--digit) 55%, var(--range)); }
+  .board .range.mine, .board .cause.mine { color: color-mix(in srgb, var(--mine) 65%, var(--range)); }
+  .board .memo { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); place-items: stretch; }
+  .board b { display: grid; place-items: center; min-height: 0; font-weight: 500; font-size: calc(var(--c) * .3); color: var(--note); }
+  .board .range b { opacity: .6; }
+  .board b.on { font-weight: 900; font-size: calc(var(--c) * .4); color: var(--notePick); }
+  .board .wrong::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--wrong); animation: blink 1.4s ease-in-out infinite alternate; }
+  @keyframes blink { from { opacity: 1; } to { opacity: .45; } }
+
+  /* 数字のボタン。クリアの間は、アプリと同じで帯に替わる */
+  .pad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; height: 34px; margin-top: 5px; font-size: 16px; line-height: 1; }
+  .pad i { font-style: normal; display: grid; place-items: center; border-radius: 6px; background: var(--padFill); color: var(--padText); }
+  .pad .on { background: var(--padPick); color: #ffffff; font-weight: 900; font-size: 20px; }
+  .pad .memo { background: var(--padNone); border: 1px solid var(--hem); font-size: 11px; font-weight: 500; padding: 1px 3px; }
+  .pad .memo.has { background: var(--tint); border: 2px solid var(--padFrame); font-weight: 900; }
+  .band { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 34px; margin-top: 5px; padding: 3px 3px 3px 10px; border: 2px solid var(--clear); border-radius: 8px; font-size: 13px; line-height: 1.2; font-weight: 700; color: var(--bad); }
+  .band b { background: var(--clear); color: #ffffff; border-radius: 5px; padding: 5px 8px; white-space: nowrap; }
+  .say { font-size: 14px; line-height: 1.5; min-height: 1.5em; text-align: center; }
+
+  /* 色を選ぶところ */
+  .desk legend, .desk .name { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 5px; }
+  .desk .side { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .desk .side legend { float: left; margin: 0 auto 0 0; line-height: 44px; }
+  .seg { display: inline-flex; border: 1px solid var(--hem); border-radius: 999px; padding: 3px; }
+  .seg label { min-width: 84px; min-height: 38px; padding: 0 14px; border-radius: 999px; display: grid; place-items: center; font-size: 15px; }
+  .seg label:has(input:checked) { background: var(--ink); color: var(--page); font-weight: 700; }
+  .name { display: block; }
+  .pull { position: relative; display: block; }
+  .pull select {
+    appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 46px; padding: 0 26px 0 44px; border-radius: 9px;
+    border: 1px solid var(--hem); background: var(--page); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.3; text-overflow: ellipsis; cursor: pointer;
+  }
+  .pull::after { content: ""; position: absolute; right: 11px; top: 19px; border: 5px solid transparent; border-top: 7px solid var(--sub); pointer-events: none; }
+  .pull i { position: absolute; left: 9px; top: 11px; width: 26px; height: 24px; border: 1px solid var(--line); border-radius: 4px; pointer-events: none; }
+  .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .looks label { display: grid; align-content: center; gap: 5px; min-height: 64px; padding: 7px 5px; border: 1px solid var(--hem); border-radius: 9px; font-size: 13px; line-height: 1.25; text-align: center; word-break: keep-all; }
+  .looks i { display: grid; grid-template-columns: repeat(4, 1fr); width: 72px; height: 20px; margin-inline: auto; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .desk .looks label:has(input:checked) { outline: 3px solid var(--ink); outline-offset: 1px; font-weight: 700; }
+  .kinds { display: grid; gap: 12px; }
+  .kind { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 0 8px; }
+  .kind .name { grid-column: 1 / -1; margin-bottom: 3px; }
+  .depths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .depths label { display: grid; place-items: center; height: 46px; border-radius: 9px; border: 1px solid var(--hem); font-size: 14px; line-height: 1.2; color: var(--digit); }
+  @media (max-width: 359px) {
+    .looks, .kind { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .depths { gap: 4px; } .depths label { font-size: 13px; }
+  }
+  .desk .depths label:has(input:checked) { outline: 3px solid var(--ink); outline-offset: 1px; font-weight: 700; }
+  .none { justify-self: start; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 15px; padding-right: 8px; border-radius: 9px; }
+  .none::before { content: ""; width: 24px; height: 24px; border: 1.5px solid var(--hem); border-radius: 6px; font-size: 17px; line-height: 21px; text-align: center; font-weight: 700; }
+  .none:has(input:checked) { font-weight: 700; } .none:has(input:checked)::before { content: "✓"; background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .desk label:has(input:focus-visible), .desk select:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; box-shadow: 0 0 0 5px var(--page), 0 0 0 9px #2f8a3c; z-index: 2; }
+
+  /* 2つ目・3つ目 */
+  .rest { display: grid; gap: 32px; padding-block: 28px 36px; }
+  @media (min-width: 700px) { .rest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); } }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .choices label { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; min-height: 52px; padding: 6px 10px; display: grid; place-items: center; text-align: center; font-size: 15px; line-height: 1.4; }
+  .choices label:has(input:checked) { background: var(--soft); box-shadow: inset 0 0 0 2px var(--accent); border-color: var(--accent); font-weight: 700; }
+  textarea {
+    display: block; width: 100%; min-height: 116px; resize: vertical; margin: 10px 0 4px; padding: 10px 12px;
+    font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--edge); border-radius: 12px;
+  }
+  textarea::placeholder { color: var(--muted); opacity: 1; }
+  .count { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 送る */
+  .send { background: var(--soft); padding: 28px 0 calc(40px + env(safe-area-inset-bottom)); }
+  .send .in { display: grid; gap: 22px; }
+  @media (min-width: 700px) { .send .in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); } }
+  .button {
+    display: grid; place-items: center; width: 100%; min-height: 56px; padding: 8px 20px; border-radius: 999px; border: 2px solid var(--accent);
+    background: var(--accent); color: var(--accent-fg); font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer;
+  }
+  .button.sub { background: none; color: var(--link); }
+  .button:active { opacity: .8; } .button:disabled { opacity: .6; cursor: default; }
+  .send p { margin-top: 10px; }
+  .error { color: var(--ng); font-weight: 700; }
+  .send h2 { font-size: 16px; margin-bottom: 6px; }
+  .send ul { margin: 0 0 8px; padding-left: 1.3em; font-size: 15px; line-height: 1.65; }
+
+  /* 送ったあと */
+  .done { padding-block: 8px 34px; }
+  .done h1 { margin-top: 14px; }
+  .row { display: grid; gap: 10px; margin-top: 20px; max-width: 620px; }
+  @media (min-width: 520px) { .row { grid-template-columns: 1fr 1fr; } }
+
+  @media (prefers-reduced-motion: reduce) { .board i { transition: none; } .board .wrong::before { animation: none; } }
+</style>
+</head>
+<body>
+
+<form id="form" novalidate>
+  <div class="in head">
+    <div class="brand"><img src="data:image/png;base64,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" alt="">数独のお勉強　アンケート</div>
+    <h1 id="q1">どの色が見やすいですか？</h1>
+    <p>好きな色を選ぶと、盤面の色が替わります。</p>
+    <p class="small">3問、1分ほど。お名前もメールアドレスも不要です。</p>
+  </div>
+
+  <div class="desk" id="desk">
+    <div class="in two">
+      <div class="view">
+        <fieldset>
+          <legend class="hide">見る場面</legend>
+          <div class="scenes" id="scenes"></div>
+        </fieldset>
+        <div class="fit">
+          <div class="board" id="board" role="img" aria-labelledby="say"></div>
+          <div id="pad" aria-hidden="true"></div>
+        </div>
+        <p class="say" id="say" aria-live="polite"></p>
+      </div>
+
+      <div class="choose" role="group" aria-labelledby="q1">
+        <fieldset class="side">
+          <legend>いつもの画面</legend>
+          <div class="seg">
+            <label><input type="radio" name="screen" id="screen-light" value="light">明るい</label>
+            <label><input type="radio" name="screen" id="screen-dark" value="dark">ダーク</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>色の組み合わせ</legend>
+          <div class="looks" id="looks"></div>
+        </fieldset>
+        <label class="none"><input type="checkbox" id="none">どれも見にくい</label>
+        <div class="kinds" id="kinds" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="in rest">
+    <fieldset>
+      <legend><h2>押す・なぞる・長押しの動きは、思ったとおりですか？</h2></legend>
+      <div class="choices" id="feels"></div>
+    </fieldset>
+    <div>
+      <h2><label for="note">分かりにくい所や、直してほしい所はありますか？</label></h2>
+      <p class="small">なければ、空いたままで大丈夫です。お名前や連絡先は書かないでください。</p>
+      <textarea id="note" maxlength="400" placeholder="例：メモの消し方が分かりにくかった"></textarea>
+      <p class="small count" id="count"></p>
+    </div>
+  </div>
+
+  <div class="send">
+    <div class="in">
+      <div>
+        <button class="button" type="submit" id="send">送る</button>
+        <p class="error" id="error" role="alert" hidden></p>
+        <p class="small">答えたところだけでも送れます。お返事はできませんが、すべて読みます。</p>
+      </div>
+      <div>
+        <h2>送るもの</h2>
+        <ul>
+          <li>選んだ答えと、書いた文</li>
+          <li>このページの言語と、スマホ・タブレット・パソコンのどれか</li>
+          <li>このアンケートだけの番号（送り直したとき、前の答えと入れ替えるため）</li>
+        </ul>
+        <p class="small">マスの色と操作を決めるためだけに使い、終わったら消します。くわしくは、<a href="https://karaagesoft.github.io/karaage-soft-apps/sudoku/privacy-policy.html" target="_blank" rel="noopener">プライバシーポリシー</a>をご覧ください。</p>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div id="done" hidden>
+  <div class="in done">
+    <div class="brand"><img src="data:image/png;base64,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" alt="">数独のお勉強　アンケート</div>
+    <h1 id="thanks" tabindex="-1">ありがとうございました！</h1>
+    <p>いただいたご意見は、次の版づくりに使わせていただきます。</p>
+    <p id="toApp" hidden>このページを閉じて、アプリで続きをお楽しみください。</p>
+    <div class="row">
+      <a class="button" id="back" href="https://karaage-soft-expo-app.expo.app/">数独にもどる</a>
+      <button class="button sub" type="button" id="again">答えを直す</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+  // 色の計算（アプリの logic/palettes.ts・cellLooks.ts。作るときに入る）
+  const LOOKS = (() => {
+    const PALETTES = {
+      std: {"empty":"#ffffff","open":"#ffffff","blocked":"#dddddd","filled":"#fffbe8","same":"#c4ecb0","pick":"#ffd54f","karaMine":"#ffd8a8","line":"#999999","block":"#000000","pickFrame":"#ef6c00","digit":"#000000","mine":"#008000","faint":"#466a84","note":"#555555","notePick":"#0069dc","noteGone":"#222222","cause":"#66ccff","place":"#66f266","range":"#fff2c4","gone":"#ffd54f","goneNote":"#e00000","keepNote":"#008000","chain":"#c8a2ff","axis":"#7de3c3","fin":"#ffea00","either":"#3a5fd9","area":"#b87a00","wrong":"#ff9999","errLine":"#d32f2f","errBack":"#ffebee","lastIn":"#1b8a1b","lastOut":"#e53935","done":"#ffd54f","guide":"#ff9800","padText":"#000000","padPick":"#23913c","padFill":"#b3d6b9","padFrame":"#1565c0","padNone":"#e0e0e0","clear":"#c62828","page":"#ffffff","ink":"#2a2822","rule":"#c8c4b7","essential":"#ffd59e","fragile":"#fff1a8","broken":"#fbd3cf","eitherBig":"#00a8e8","vanish":"#e06666","regionC":"#f8bbd0","regionD":"#b2dfdb","tint":"#e3f2fb","bad":"#c62828","flashIn":"#5fe35f","flashOut":"#ff6b6b","id":"std","key":"std","dark":false},
+      clear: {"empty":"#ffffff","open":"#ffffff","blocked":"#cfcfcf","filled":"#fff8d6","same":"#97e079","pick":"#ffc21a","karaMine":"#ffcf85","line":"#6b6b6b","block":"#000000","pickFrame":"#d95f00","digit":"#000000","mine":"#006400","faint":"#2f5f82","note":"#333333","notePick":"#0047b3","noteGone":"#000000","cause":"#3dbbff","place":"#17b526","range":"#ffe894","gone":"#ffd21f","goneNote":"#c00000","keepNote":"#003d00","chain":"#a06cf5","axis":"#4fdcb0","fin":"#ffee00","either":"#0b2fa8","area":"#8a5a00","wrong":"#ff9d9d","errLine":"#c00000","errBack":"#ffe0e0","lastIn":"#007a00","lastOut":"#d00000","done":"#ffc21a","guide":"#f07800","padText":"#000000","padPick":"#0b7a26","padFill":"#97d69c","padFrame":"#003f9e","padNone":"#dcdcdc","clear":"#b00000","page":"#ffffff","ink":"#000000","rule":"#8a8a8a","essential":"#ffae4d","fragile":"#fff07a","broken":"#ff9d96","eitherBig":"#0085d1","vanish":"#d83a3a","regionC":"#ff9dc0","regionD":"#7fd4cc","tint":"#d4ebff","bad":"#b00000","flashIn":"#17b526","flashOut":"#ff5252","id":"clear","key":"clear","dark":false},
+      dark: {"empty":"#363d43","open":"#363d43","blocked":"#171b1e","filled":"#4c463e","same":"#235c2d","pick":"#6e4f0c","karaMine":"#5a4320","line":"#5e6971","block":"#8b969e","pickFrame":"#f08a3c","digit":"#f2f4f5","mine":"#8be88f","faint":"#8fc0de","note":"#c8d1d6","notePick":"#8fd0ff","noteGone":"#7d8890","cause":"#1a6fa3","place":"#22983d","range":"#4d4320","gone":"#6e5009","goneNote":"#ffa39b","keepNote":"#c2fbbd","chain":"#5b3a99","axis":"#17705a","fin":"#8c8200","either":"#9db6ff","area":"#e0b04a","wrong":"#7a1f1f","errLine":"#ff8f86","errBack":"#4a2426","lastIn":"#5fd873","lastOut":"#ff7a70","done":"#a87a14","guide":"#ffb04a","padText":"#f2f4f5","padPick":"#25853d","padFill":"#28492f","padFrame":"#5fb0ea","padNone":"#2b3136","clear":"#c4453f","page":"#15191c","ink":"#eceff1","rule":"#434b51","essential":"#834a0e","fragile":"#433f0e","broken":"#54292b","eitherBig":"#6fd3ff","vanish":"#ff9d96","regionC":"#7a3355","regionD":"#2a5f63","tint":"#1c3a4c","bad":"#ff9d96","flashIn":"#2fa84a","flashOut":"#b23a35","id":"dark","key":"dark","dark":true},
+      dclear: {"empty":"#434d55","open":"#434d55","blocked":"#101418","filled":"#564f42","same":"#0a6625","pick":"#8f5e00","karaMine":"#8a4b1c","line":"#8a97a0","block":"#e3e9ed","pickFrame":"#ff9a3d","digit":"#ffffff","mine":"#7dff8a","faint":"#bfe3ff","note":"#dbe2e7","notePick":"#b8e4ff","noteGone":"#9aa6ae","cause":"#0a7ac2","place":"#0fa23a","range":"#3d340c","gone":"#7a5200","goneNote":"#ffc2bb","keepNote":"#d4ffd0","chain":"#5c29b3","axis":"#0d8a70","fin":"#a89b00","either":"#c3d2ff","area":"#ffc84a","wrong":"#a11d1d","errLine":"#ff9d94","errBack":"#5c1f22","lastIn":"#5dff7a","lastOut":"#ff7d72","done":"#c98f0a","guide":"#ffb84d","padText":"#ffffff","padPick":"#1c8a36","padFill":"#174521","padFrame":"#6cc4ff","padNone":"#23292e","clear":"#cf3a35","page":"#000000","ink":"#ffffff","rule":"#6c7880","essential":"#984f00","fragile":"#4a4500","broken":"#8a2b2b","eitherBig":"#8fe0ff","vanish":"#ffb3ad","regionC":"#9a2f63","regionD":"#0f6e74","tint":"#0b3250","bad":"#ffb3ad","flashIn":"#14a845","flashOut":"#c92f2a","id":"dclear","key":"dclear","dark":true},
+    };
+    const isDarkPalette = (id) => id === 'dark' || id === 'dclear';
+    const paletteOf = (tone, dark) => (dark ? { std: 'dark', clear: 'dclear' }[tone] : tone);
+    const CELL_GROUPS = ['A', 'C', 'E', 'F', 'G', 'H', 'I', 'J'];
+    const CELL_LOOKS = [...CELL_GROUPS, 'X'];
+    const KINDS = ['open', 'blocked', 'filled', 'same'];
+    const CELL_HUES = ['gray', 'yellow', 'green', 'blue', 'orange', 'beige'];
+    const CELL_DEPTHS = ['light', 'mid', 'deep'];
+    const hueOf = (tint) => (tint === 'none' ? null : tint.split('-')[0]);
+    const depthOf = (tint) => (tint === 'none' ? null : tint.split('-')[1]);
+    const tintFor = (kind, hue, now) => `${hue}-${depthOf(now) ?? (kind === 'blocked' && hue === 'gray' ? 'mid' : 'light')}`;
+    const GROUND = {
+        light: {
+            gray: ['#e8e8e8', '#dddddd', '#b4b4b4'],
+            yellow: ['#fffbe8', '#fff3c5', '#ffdd3c'],
+            green: ['#e6f5de', '#d3ecc6', '#b4e09f'],
+            blue: ['#e0f0fd', '#cbe4fa', '#b0d8fb'],
+            orange: ['#ffe9d6', '#ffd9b8', '#ffbf80'],
+            beige: ['#f5efe2', '#ece0c8', '#dcc89f'],
+        },
+        dark: {
+            gray: ['#22282c', '#171b1e', '#05070a'],
+            yellow: ['#4c463e', '#5a470e', '#674600'],
+            green: ['#2b3d2f', '#2f4a26', '#3d5a12'],
+            blue: ['#2a3f52', '#1f4a6b', '#0b5689'],
+            orange: ['#5a3a22', '#6e4424', '#874812'],
+            beige: ['#46392a', '#4a361f', '#644a28'],
+        },
+    };
+    const CHOSEN = {
+        light: {
+            gray: ['#d2d2d2', '#c0c0c0', '#a6a6a6'],
+            yellow: ['#ffef9e', '#ffe25c', '#ffd000'],
+            green: ['#c4ecb0', '#b5e19c', '#7ad65a'],
+            blue: ['#b3dbfd', '#97cdfb', '#74bdfb'],
+            orange: ['#ffd2a0', '#ffc27a', '#ffab1f'],
+            beige: ['#ecdcb6', '#dfca9a', '#cdb175'],
+        },
+        dark: {
+            gray: ['#4e585f', '#5a656d', '#66727b'],
+            yellow: ['#5d4d12', '#6a5400', '#775c00'],
+            green: ['#235c2d', '#0f5f33', '#0e6729'],
+            blue: ['#215b86', '#17609a', '#0a63aa'],
+            orange: ['#7a4a1e', '#854a10', '#8a4500'],
+            beige: ['#5d4e38', '#6a583c', '#786340'],
+        },
+    };
+    const DEPTH_INDEX = { light: 0, mid: 1, deep: 2 };
+    const tintColor = (kind, tint, dark) => {
+        const hue = hueOf(tint);
+        const depth = depthOf(tint);
+        if (hue === null || depth === null)
+            return PALETTES[paletteOf('std', dark)].empty;
+        return (kind === 'same' ? CHOSEN : GROUND)[dark ? 'dark' : 'light'][hue][DEPTH_INDEX[depth]];
+    };
+    const mixOfTints = (open, blocked, filled, same) => ({ open, blocked, filled, same });
+    const GROUPS = {
+        A: { name: '今の4色', mix: mixOfTints('none', 'gray-mid', 'yellow-light', 'green-light') },
+        C: { name: '濃い黄色とオレンジ', mix: mixOfTints('none', 'gray-deep', 'yellow-deep', 'orange-deep') },
+        E: { name: 'ベージュ', mix: mixOfTints('none', 'gray-mid', 'beige-mid', 'green-mid') },
+        F: { name: 'くっきり黄色', mix: mixOfTints('none', 'gray-deep', 'yellow-deep', 'green-deep') },
+        G: { name: '少し濃い黄色', mix: mixOfTints('none', 'gray-mid', 'yellow-mid', 'green-mid') },
+        H: { name: '薄いグレー', mix: mixOfTints('none', 'gray-light', 'yellow-light', 'green-light') },
+        I: { name: '緑の濃淡', mix: mixOfTints('none', 'gray-mid', 'green-light', 'green-mid') },
+        J: { name: '入る所だけ白', mix: mixOfTints('none', 'gray-light', 'gray-light', 'green-mid') },
+    };
+    const cellGroupName = (group) => GROUPS[group].name;
+    const isTint = (value) => value === 'none'
+        || CELL_HUES.some((hue) => CELL_DEPTHS.some((depth) => value === `${hue}-${depth}`));
+    const mixText = (mix) => KINDS.map((kind) => mix[kind]).join('|');
+    const readMix = (text) => {
+        const tints = text.split('|');
+        if (tints.length !== KINDS.length || !tints.every(isTint))
+            return null;
+        const [open, blocked, filled, same] = tints;
+        return mixOfTints(open, blocked, filled, same);
+    };
+    const isMixText = (value) => typeof value === 'string' && (value === '' || readMix(value) !== null);
+    const mixOf = (look, custom) => (look === 'X' ? readMix(custom) ?? GROUPS.A.mix : GROUPS[look].mix);
+    const BESIDE = {
+        light: {
+            'gray-deep': { wrong: '#f79797' },
+            'yellow-mid': { karaMine: '#ffcf98' },
+            'yellow-deep': { pick: '#ff8a5c', karaMine: '#ff9a52' },
+            'green-deep': { karaMine: '#ff9a52', wrong: '#f49aa0' },
+            'orange-mid': { karaMine: '#ff9a52' },
+            'orange-deep': { pick: '#ff8a5c', karaMine: '#ff9a52' },
+            'beige-deep': { karaMine: '#ff9a52', wrong: '#ea9a9f' },
+        },
+        dark: {
+            'yellow-mid': { pick: '#995834', karaMine: '#8a5638', wrong: '#5f1116' },
+            'yellow-deep': { pick: '#995834', karaMine: '#9a5a20', wrong: '#943838' },
+            'green-light': { wrong: '#7d1212' },
+            'green-mid': { karaMine: '#9a5a20', wrong: '#77030b' },
+            'green-deep': { pick: '#906800', karaMine: '#9a5a20', wrong: '#68080f' },
+            'orange-light': { karaMine: '#9a5a20', wrong: '#ae1f09' },
+            'orange-mid': { pick: '#906800', karaMine: '#9a5a20', wrong: '#5a0214' },
+            'orange-deep': { pick: '#906800', karaMine: '#b5772f', wrong: '#861322' },
+            'beige-light': { wrong: '#7b110a' },
+            'beige-mid': { pick: '#995834', karaMine: '#8a5638', wrong: '#8f433d' },
+            'beige-deep': { pick: '#906800', karaMine: '#9a5a20', wrong: '#6d0303' },
+        },
+    };
+    const luminance = (hex) => {
+        const n = parseInt(hex.slice(1), 16);
+        const linear = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * linear((n >> 16) & 255) + 0.7152 * linear((n >> 8) & 255) + 0.0722 * linear(n & 255);
+    };
+    const contrast = (a, b) => {
+        const [x, y] = [luminance(a), luminance(b)];
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    };
+    const readable = (colors, grounds) => colors.find((color) => grounds.every(([ground, least]) => contrast(color, ground) >= least)) ?? colors[colors.length - 1];
+    const CLEARER = {
+        light: {
+            mine: ['#007000', '#006400', '#004d00'], note: ['#444444', '#333333', '#222222'], notePick: ['#0047b3', '#00328a'],
+            faint: ['#2f5f82', '#24506f', '#1a3f5a'], noteGone: ['#000000'],
+        },
+        dark: {
+            mine: ['#a5f0a8', '#c2fbbd'], note: ['#dbe2e7', '#ffffff'], notePick: ['#b8e4ff', '#d6efff'],
+            faint: ['#bfe3ff', '#d6efff'], noteGone: ['#9aa6ae', '#aab5bc', '#c0cad0'],
+        },
+    };
+    const BOARD_ROLES = [
+        'empty', 'open', 'blocked', 'filled', 'same', 'pick', 'karaMine', 'line', 'block', 'pickFrame',
+        'digit', 'mine', 'faint', 'note', 'notePick', 'noteGone',
+        'cause', 'place', 'range', 'gone', 'goneNote', 'keepNote', 'chain', 'axis', 'fin', 'either', 'eitherBig', 'area', 'vanish', 'regionC', 'regionD',
+        'wrong', 'errLine', 'errBack', 'lastIn', 'lastOut', 'done', 'guide', 'flashIn', 'flashOut',
+        'essential', 'fragile', 'broken',
+    ];
+    const compose = (id, mix, key) => {
+        const dark = isDarkPalette(id);
+        const mode = dark ? 'dark' : 'light';
+        const strong = KINDS.some((kind) => depthOf(mix[kind]) === 'deep');
+        const from = PALETTES[paletteOf(strong ? 'clear' : 'std', dark)];
+        const board = Object.fromEntries(BOARD_ROLES.map((role) => [role, from[role]]));
+        board.empty = PALETTES[paletteOf('std', dark)].empty;
+        KINDS.forEach((kind) => { board[kind] = tintColor(kind, mix[kind], dark); });
+        Object.assign(board, BESIDE[mode][mix.filled]);
+        const { empty, open, blocked, filled, same, pick, karaMine } = board;
+        const clearer = CLEARER[mode];
+        board.mine = readable([board.mine, ...clearer.mine], [[empty, 4.5], [filled, 4.5], [same, 3.5], [karaMine, 3]]);
+        board.note = readable([board.note, ...clearer.note], [[empty, 4.5], [open, 4.5], [blocked, 4], [pick, 3.2]]);
+        board.notePick = readable([board.notePick, ...clearer.notePick], [[empty, 5], [open, 5]]);
+        board.faint = readable([board.faint, ...clearer.faint], [[empty, 5], [open, 4.5]]);
+        board.noteGone = readable([board.noteGone, ...clearer.noteGone], [[empty, 3], [open, 3], [blocked, 3]]);
+        return Object.freeze({ ...PALETTES[id], ...board, id, dark, key });
+    };
+    const CUSTOM_KEPT = 12;
+    const made = new Map();
+    const paletteWith = (id, look, custom = '') => {
+        if (look === 'A')
+            return PALETTES[id];
+        const mix = mixOf(look, custom);
+        const key = look === 'X' ? `${id}/X/${mixText(mix)}` : `${id}/${look}`;
+        const had = made.get(key);
+        if (had)
+            return had;
+        const one = compose(id, mix, key);
+        made.set(key, one);
+        const customs = [...made.keys()].filter((k) => k.includes('/X/'));
+        if (customs.length > CUSTOM_KEPT)
+            made.delete(customs[0]);
+        return one;
+    };
+    return { CELL_GROUPS, CELL_HUES, CELL_DEPTHS, cellGroupName, depthOf, hueOf, isMixText, mixOf, mixText, paletteWith, tintColor, tintFor };
+  })();
+  // マスの4つの種類（並びはゲームの中と同じ）と、色合い・濃さの呼び名。値（英語）は、送るときと集計するときの名前
+  const KINDS = { blocked: '入れられないマス', open: '入れられるマス', same: '選んでいる数字', filled: '数字が入っているマス' };
+  const HUES = { none: '色なし', gray: 'グレー', yellow: '黄色', green: '緑', blue: '青', orange: 'オレンジ', beige: 'ベージュ' };
+  const DEPTHS = { light: '薄い', mid: 'ふつう', deep: '濃い' };
+  const OWN = 'その他（自分で選ぶ）';
+  // ボタンの中の名前。入りきらないときは、決めた所でだけ折り返す（記号と名前は離さない）
+  const lookName = (g) => (g === 'X' ? OWN : `${g}\u00a0${LOOKS.cellGroupName(g)}`);
+  const soft = (s) => s.replace(/黄色と|くっきり|少し濃い|だけ|その他/, '$&<wbr>');
+  const SCREENS = ['いつもの画面', { light: '明るい', dark: 'ダーク' }];
+  const FEELS = { good: '思ったとおり', sometimes: 'ときどき違う', often: '違うことが多い', unknown: 'まだ分からない' };
+  const SCENES = { num: '数字', memo: 'メモ', clear: 'クリア', hint: 'ヒント', wrong: '間違い' };
+  // 入れられるマスが、盤面のどの色か。ほかのマスと同じ色合いで言い分けられないときは、色を言わない
+  const openWords = () => {
+    const { open, ...rest } = mixNow(), hue = LOOKS.hueOf(open);
+    if (Object.values(rest).some((tint) => LOOKS.hueOf(tint) === hue)) return '数字の 5 を選んだところ。';
+    return `${hue ? `${HUES[hue]}の` : st.screen === 'dark' ? '明るい' : '白い'}マスに、5 を入れられます。`;
+  };
+  const say = () => ({
+    num: openWords(),
+    memo: 'マスを選んで、メモを直しているところ。',
+    clear: 'クリアで、消すマスを選んでいるところ。',
+    hint: 'ヒントの答え。緑のマスに、5 が入ります。',
+    wrong: 'チェックで、間違いが見つかったところ。',
+  })[st.scene];
+  // 盤面：問題の数字・途中まで入れたもの・間違いを2つ入れたもの。見ている数字は 5、見ているマスは真ん中
+  const GIVEN = '800400735500000010032590080400000070008009000957600008010908007000205090000014006', BOARD = '800420735500007010032590084400000570008009400957600028010908007600205090200014006', PICK = '5', CENTER = 40, WRONG = [1, CENTER];
+  const MISTAKE = [...BOARD].map((d, i) => (i === WRONG[0] ? '6' : i === WRONG[1] ? '3' : d)).join('');
+  const KEY = 'sudoku-survey/cell-looks-1226/v3';
+  const $ = (id) => document.getElementById(id);
+  const DIGITS = [...'123456789'];
+  const entries = Object.entries;
+
+  // look：どの組み合わせか（A〜J・X＝自分で選ぶ・none＝どれも見にくい・空＝まだ）。mix：いま盤面に出している、4つのマスの色。
+  // own：自分で選んだ色（ほかの組み合わせを見てから戻れるように）。before：「どれも見にくい」を付ける前の look
+  const FIRST = { look: '', mix: LOOKS.mixText(LOOKS.mixOf('A', '')), own: '', before: '', from: '', screen: 'light', scene: 'num', feel: '', note: '', id: '' };
+  let st = { ...FIRST, sent: [] };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* 残っていなければ、最初から */ }
+  const mixNow = () => LOOKS.mixOf('X', st.mix);
+  // 4つのマスの色が組み合わせと同じならその記号、1つでも違えば X
+  const letterOf = (mix) => LOOKS.CELL_GROUPS.find((g) => LOOKS.mixText(LOOKS.mixOf(g, '')) === mix) ?? 'X';
+  // ゲームから渡されたもの（#screen=…&colors=…&from=…）は、選んだところから始める。読んだら消す（開き直したとき、直した分を戻さないように）
+  if (location.hash.length > 1) {
+    const given = new URLSearchParams(location.hash.slice(1)), mix = (given.get('colors') || '').replaceAll('.', '|');
+    if (given.get('screen') in SCREENS[1]) st = { ...st, screen: given.get('screen'), from: given.get('from') === 'app' ? 'app' : '' };
+    if (mix && LOOKS.isMixText(mix)) st = { ...st, mix, own: letterOf(mix) === 'X' ? mix : st.own, look: letterOf(mix) };
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 消せない所では、そのまま */ }
+  }
+  // 前の形の書きかけなど、知らない値は初めの値に戻す
+  if (!st.mix || !LOOKS.isMixText(st.mix)) st.mix = FIRST.mix;
+  if (!LOOKS.isMixText(st.own)) st.own = '';
+  ['look', 'before'].forEach((k) => { if (!['', 'X', 'none', ...LOOKS.CELL_GROUPS].includes(st[k])) st[k] = ''; });
+  if (!(st.screen in SCREENS[1])) st.screen = FIRST.screen;
+  if (!(st.scene in SCENES)) st.scene = FIRST.scene;
+  if (!Array.isArray(st.sent)) st.sent = [];
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 残せない端末では、その場だけ */ } };
+
+  /* ---- 盤面 ---- */
+  // そのマスに入れられる数字（同じ行・列・ブロックに無いもの）＝メモ
+  const notesAt = (board, r, c) => DIGITS.filter((n) => !DIGITS.some((_, k) => board[r * 9 + k] === n || board[k * 9 + c] === n
+    || board[(r - r % 3 + Math.floor(k / 3)) * 9 + c - c % 3 + k % 3] === n));
+  // ヒント（単一位置）：真ん中のブロックで、まわりの 5 が入るマスを1つに絞る。cause＝見る 5・range＝ふさがる範囲
+  const CAUSE = [21, 33, 46, 68];
+  const inRange = (r, c) => r === 3 || r === 5 || c === 3 || c === 5 || (r > 2 && r < 6 && c > 2 && c < 6);
+  const cell = (r, c) => {
+    const i = r * 9 + c, s = st.scene, picking = s === 'num' || s === 'wrong', board = s === 'wrong' ? MISTAKE : BOARD;
+    const answer = s === 'hint' && i === CENTER, d = answer ? PICK : board[i], notes = d === '0' ? notesAt(board, r, c) : [];
+    const role = answer ? 'place' : s === 'hint' ? (CAUSE.includes(i) ? 'cause' : inRange(r, c) ? 'range' : '')
+      : d !== '0' ? (picking && d === PICK ? 'same' : 'filled')
+        : picking ? (notes.includes(PICK) ? 'open' : 'blocked') : s === 'memo' && i === CENTER ? 'pick' : '';
+    if (d !== '0') return `<i class="${GIVEN[i] === '0' ? 'mine ' : ''}${role}${s === 'wrong' && WRONG.includes(i) ? ' wrong' : ''}">${d}</i>`;
+    return `<i class="memo ${role}">${DIGITS.map((n) => `<b${picking && n === PICK ? ' class="on"' : ''}>${notes.includes(n) ? n : ''}</b>`).join('')}</i>`;
+  };
+  const drawBoard = () => {
+    $('board').dataset.scene = st.scene;
+    $('board').innerHTML = DIGITS.map((_, b) => `<div>${DIGITS.map((__, k) => cell(Math.floor(b / 3) * 3 + Math.floor(k / 3), b % 3 * 3 + k % 3)).join('')}</div>`).join('');
+    const notes = notesAt(BOARD, 4, 4), at = ['start', 'center', 'end'];
+    $('pad').className = st.scene === 'clear' ? 'band' : 'pad';
+    $('pad').innerHTML = st.scene === 'clear' ? '<span>消したいマスを押してください</span><b>数字の入力に戻る</b>'
+      : DIGITS.map((n, k) => (st.scene === 'memo' ? `<i class="memo${notes.includes(n) ? ' has' : ''}" style="place-items:${at[Math.floor(k / 3)]} ${at[k % 3]}">${n}</i>`
+        : `<i${n === PICK ? ' class="on"' : ''}>${n}</i>`)).join('');
+  };
+  const fit = new ResizeObserver(() => $('board').style.setProperty('--c', `${$('board').clientWidth / 9}px`));
+  fit.observe($('board'));
+
+  /* ---- 選ぶところ ---- */
+  const radio = (name, value, label, inner) => `<label${label ? ` title="${label}"` : ''}><input type="radio" name="${name}" id="${name}-${value.replace('/', '-')}" value="${value}"${label ? ` aria-label="${label}"` : ''}>${inner}</label>`;
+  $('scenes').innerHTML = entries(SCENES).map(([v, s]) => radio('scene', v, '', s)).join('');
+  $('feels').innerHTML = entries(FEELS).map(([v, s]) => radio('feel', v, '', s)).join('');
+  const options = (list) => list.map(([v, s]) => `<option value="${v}">${s}</option>`).join('');
+  $('looks').innerHTML = [...LOOKS.CELL_GROUPS, 'X'].map((g) => radio('look', g, '', `<i>${'<b></b>'.repeat(4)}</i><span>${soft(lookName(g))}</span>`)).join('');
+  $('kinds').innerHTML = '<p class="small">1つずつ変えることもできます。</p>' + entries(KINDS).map(([kind, name]) => `<div class="kind" role="group" aria-label="${name}">
+    <span class="name">${name}</span>
+    <span class="pull"><i></i><select id="hue-${kind}" data-kind="${kind}" aria-label="${name}の色合い">${options(entries(HUES))}</select></span>
+    <div class="depths" role="radiogroup" aria-label="${name}の濃さ">${entries(DEPTHS).map(([d, s]) => radio(`depth-${kind}`, d, '', s)).join('')}</div>
+  </div>`).join('');
+  const inputs = (name) => [...document.querySelectorAll(`input[name="${name}"]`)];
+
+  const paint = () => {
+    const dark = st.screen === 'dark', id = dark ? 'dark' : 'std', c = LOOKS.paletteWith(id, 'X', st.mix), mix = mixNow();
+    $('desk').classList.toggle('dark', dark);
+    entries(c).forEach(([role, v]) => { if (typeof v === 'string' && v[0] === '#') $('desk').style.setProperty(`--${role}`, v); });
+    inputs('look').forEach((e) => {
+      const seen = e.value === 'X' ? LOOKS.paletteWith(id, 'X', st.own || st.mix) : LOOKS.paletteWith(id, e.value);
+      ['open', 'blocked', 'filled', 'same'].forEach((kind, k) => { e.nextSibling.children[k].style.background = seen[kind]; });
+    });
+    $('kinds').hidden = !st.look || st.look === 'none';
+    entries(mix).forEach(([kind, tint]) => {
+      const pull = $(`hue-${kind}`), hue = LOOKS.hueOf(tint);
+      pull.value = hue ?? 'none'; pull.previousSibling.style.background = c[kind];
+      pull.closest('.kind').querySelector('.depths').hidden = !hue;
+      if (hue) inputs(`depth-${kind}`).forEach((e) => { e.checked = e.value === LOOKS.depthOf(tint); e.parentElement.style.background = LOOKS.tintColor(kind, `${hue}-${e.value}`, dark); });
+    });
+    ['screen', 'scene', 'feel', 'look'].forEach((n) => inputs(n).forEach((e) => { e.checked = e.value === st[n]; }));
+    $('none').checked = st.look === 'none';
+    $('say').textContent = say();
+    $('count').textContent = `あと${400 - $('note').value.length}字`;
+  };
+  const change = (next) => { const scene = st.scene; st = { ...st, ...next }; if (scene !== st.scene) drawBoard(); $('error').hidden = true; keep(); paint(); };
+  // 選んだ色が出ていない場面を見ているときは、数字の場面へ移る（選んだのに何も変わらないように見えるため）
+  const wear = (next, scenes) => change({ ...next, scene: scenes.includes(st.scene) ? st.scene : 'num' });
+  const wearOne = (kind, tint) => {
+    const mix = LOOKS.mixText({ ...mixNow(), [kind]: tint });
+    wear({ mix, own: mix, look: 'X' }, kind === 'filled' ? ['num', 'wrong', 'memo', 'clear'] : ['num', 'wrong']);
+  };
+  document.addEventListener('change', (e) => {
+    const { name, value, id, checked, dataset } = e.target;
+    if (id === 'none') change(checked ? { look: 'none', before: st.look } : { look: st.before });
+    else if (name === 'look') wear({ look: value, mix: value === 'X' ? st.own || st.mix : LOOKS.mixText(LOOKS.mixOf(value, '')) }, ['num', 'wrong', 'memo', 'clear']);
+    else if (dataset.kind) wearOne(dataset.kind, value === 'none' ? 'none' : LOOKS.tintFor(dataset.kind, value, mixNow()[dataset.kind]));
+    else if (name.startsWith('depth-')) { const kind = name.slice(6); wearOne(kind, `${LOOKS.hueOf(mixNow()[kind])}-${value}`); }
+    else if (name in st) change({ [name]: value });
+  });
+  $('note').addEventListener('input', () => change({ note: $('note').value }));
+
+  /* ---- 送る ---- */
+  const API = "https://sudoku-api.karaage-soft.workers.dev";
+  const device = () => (!matchMedia('(pointer: coarse)').matches ? 'pc' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet');
+  // このアンケートだけの番号。直して送り直すと、同じ番号の前の答えと入れ替わる
+  const number = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  // 届ける形。選んでいない問いは入れない。マスの色は、色を選んだ人の分だけ（触っていない色を数えないため）
+  const answer = () => {
+    const answers = { screen: st.screen };
+    if (st.look === 'none') answers.look = 'none';
+    else if (st.look) {
+      const mix = mixNow();
+      answers.look = letterOf(st.mix);
+      Object.keys(KINDS).forEach((kind) => { answers[kind] = LOOKS.hueOf(mix[kind]) ?? 'none'; if (mix[kind] !== 'none') answers[`${kind}Depth`] = LOOKS.depthOf(mix[kind]); });
+    }
+    if (st.feel) answers.feel = st.feel;
+    return { survey: 'cell-looks-1226', id: st.id, language: 'jp', device: device(), answers, note: st.note.trim() };
+  };
+  const fail = (text) => { $('error').textContent = text; $('error').hidden = false; };
+  const show = (sent) => {
+    $('form').hidden = sent; $('done').hidden = !sent;
+    $('back').hidden = st.from === 'app'; $('toApp').hidden = st.from !== 'app';
+    scrollTo(0, 0);
+    if (sent) $('thanks').focus({ preventScroll: true });
+  };
+  const send = async () => {
+    const b = $('send');
+    b.disabled = true; b.textContent = '送っています…';
+    try {
+      const r = await fetch(`${API}/v1/survey`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answer()), signal: AbortSignal.timeout?.(20000),
+      });
+      const { ok, reason } = await r.json();
+      if (ok) show(true);
+      else if (reason === 'closed') fail('このアンケートは、受け付けを終わりました。見に来てくださって、ありがとうございます！');
+      else if (reason === 'full') fail('今日は、たくさんのご意見をいただきました。答えは残してあるので、明日また「送る」を押してください。');
+      else fail('うまく送れませんでした。答えは残してあります。少し待って、もう一度「送る」を押してください。');
+    } catch (e) {
+      fail('通信がうまくいきませんでした。答えは残してあります。つながる所で、もう一度「送る」を押してください。');
+    }
+    b.disabled = false; b.textContent = '送る';
+  };
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!st.look && !st.feel && !st.note.trim()) { fail('1つだけでも、選ぶか書いてから送ってください。'); return; }
+    $('error').hidden = true;
+    st.id = st.id || number(); keep();
+    if (API) send();
+  });
+  $('again').addEventListener('click', () => show(false));
+  // 「数独にもどる」：ゲームが開いたタブなら、閉じて元のタブに戻る。閉じられないブラウザでは、このタブでゲームを開く
+  if (API) $('back').addEventListener('click', (e) => { e.preventDefault(); close(); setTimeout(() => { location.href = $('back').href; }, 300); });
+
+  $('note').value = st.note;
+  drawBoard();
+  paint();
+}
+</script>
+</body>
+</html>

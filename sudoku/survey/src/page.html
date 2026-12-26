@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<!--
+  数独のお勉強のアンケート（2026-12-26。公開は 12-27）。答えは「今日のテスト」と同じサーバーへ送る（アプリのリポジトリの server/src/surveys.ts）。
+  ・これは元の形。公開しているのは、ここから build.js で作った ../index.html（直すのはこちら。このコメントは入らない）。
+    見本（どこにも送らない）も作れる。「見本だけ」の印ではさんだ所は、本物には入らない
+  ・色の選び方は、ゲームの中の「マスの色」と同じ：組み合わせを選ぶか、マスの種類ごとに色合いと濃さを選ぶ。A に1票ではなく、
+    マスの種類ごとの色合いと濃さに1点ずつ入る（作者の案）
+  ・盤面は、アプリの本物の画面と同じ色・同じ割合。見る場面（数字・メモ・クリア・ヒント・間違い）を切り替えられる
+  ・色の計算は、作るときに入る。アプリの logic/cellLooks.ts をそのまま動かすので、ゲームの画面とずれない
+  ・ゲームからは、# の後ろに付けて開く（アプリの logic/survey.ts。# の後ろはサーバーへ送られない）：
+      screen=light・dark … いつもの画面　／　from=app … アプリから（終わりに「数独にもどる」を出さない）
+      colors=none.gray-mid.yellow-mid.green-mid … 選んでいる色（並びは 入れられる・入れられない・数字が入っている・選んでいる数字）
+  ・書きかけは、開いた端末の中（localStorage）に残す
+  ・外の字や部品は読み込まない（開いただけで、よそへ何かが伝わることが無いように）
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>マスの色アンケート</title>
+<meta name="claude:search" content="数独アプリのアンケートのページの見本。色の組み合わせか、マスの種類ごとの色合いと濃さを選ぶと、数独の盤面の色がその場で替わる。メモ・クリア・ヒント・間違いの場面と、明るい画面・ダークも見比べられる。送ると、色合いと濃さごとに点が入る集計の見本が出る。見本なので、答えはどこにも送らない。投票・ご意見フォーム。">
+<style>
+  :root {
+    --bg: #fbf9f3; --card: #ffffff; --fg: #2c2a24; --muted: #6a6555; --rule: #ddd8c8; --edge: #8a8472;
+    --accent: #2e7d32; --accent-fg: #ffffff; --soft: #e6f1e3; --link: #2f6b4f; --yellow: #fff2c4; --ng: #b3392f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1b18; --card: #26251f; --fg: #ece8dd; --muted: #a8a291; --rule: #3a382f; --edge: #837d6c;
+      --accent: #4caf50; --accent-fg: #0f1a10; --soft: #22301f; --link: #86c7a4; --yellow: #4a4430; --ng: #f08a7f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1b18; --card: #26251f; --fg: #ece8dd; --muted: #a8a291; --rule: #3a382f; --edge: #837d6c;
+    --accent: #4caf50; --accent-fg: #0f1a10; --soft: #22301f; --link: #86c7a4; --yellow: #4a4430; --ng: #f08a7f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); overflow-x: clip;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 16px; line-height: 1.7; word-break: auto-phrase;
+  }
+  [hidden] { display: none !important; }
+  .in {
+    max-width: 1000px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+  }
+  /*見本だけ*/
+  .sample { background: var(--yellow); font-size: 14px; text-align: center; padding-top: env(safe-area-inset-top); }
+  .sample p { padding-block: 5px; }
+  /*ここまで*/
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 12px 0 2px; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  h1 { font-size: clamp(26px, 6.6vw, 34px); line-height: 1.3; margin: 4px 0; text-wrap: balance; }
+  h2 { font-size: 20px; line-height: 1.45; margin: 0 0 12px; text-wrap: balance; }
+  h3 { font-size: 15px; line-height: 1.5; margin: 0 0 6px; }
+  p { margin-block: 0; }
+  .head { padding-bottom: 14px; }
+  .head p + p { margin-top: 2px; }
+  .small { font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .desk .small { color: var(--sub); }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { padding: 0; }
+  a { color: var(--link); }
+  .hide, label > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; }
+  label { cursor: pointer; position: relative; }
+  :focus-visible, label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; } /* 送ったあとの見出し（読み上げを移すためだけ） */
+
+  /* 1つ目：左（スマホでは上）に盤面、右（下）に色見本。地は、選んでいる画面（明るい・ダーク）の地の色にする。
+     スマホでは、色を選んでいる間も盤面が見えるように、上に貼り付ける。盤面は、画面の高さに合わせて縮める（--tall） */
+  .desk { --sub: #5b5a55; --hem: #8b8a84; --press: #ecebe6; background: var(--page); color: var(--ink); border-block: 1px solid var(--rule); }
+  .desk.dark { --sub: #b4bcc2; --hem: #75808a; --press: #2b3237; color-scheme: dark; }
+  .desk:not(.dark) { color-scheme: light; }
+  .two { --tall: calc(100vh - 420px); display: grid; gap: 14px; padding-bottom: 24px; }
+  @supports (height: 1svh) { .two { --tall: calc(100svh - 372px); } }
+  .view { display: grid; gap: 6px; background: var(--page); padding: 10px 0 8px; }
+  .fit { width: 100%; max-width: max(236px, var(--tall)); margin-inline: auto; }
+  @media (min-height: 500px) {
+    .view { position: sticky; top: 0; z-index: 1; margin-inline: -10px; padding-inline: 10px; box-shadow: 0 3px 5px var(--page); } /* 後ろを通る欄の枠が、左右や下の縁に見えないように */
+    .choose :is(input, select) { scroll-margin-top: calc(max(236px, var(--tall)) + 180px); } /* Tab で移ったとき、貼り付けた盤面の後ろに隠れないように */
+  }
+  .choose { display: grid; gap: 14px; }
+  @media (min-width: 700px) {
+    .two { --tall: calc(100vh - 340px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); align-items: start; padding-block: 14px 30px; }
+    .view { position: sticky; top: 0; margin-inline: 0; padding-inline: 0; }
+    .choose :is(input, select) { scroll-margin-top: 16px; }
+    .choose { gap: 20px; padding-top: 10px; }
+  }
+
+  /* 見る場面 */
+  .scenes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .scenes label { min-height: 40px; border-radius: 9px; background: var(--press); display: grid; place-items: center; font-size: 14px; line-height: 1.2; text-align: center; }
+  .scenes label:has(input:checked) { background: var(--ink); color: var(--page); font-weight: 700; }
+
+  /* 盤面。線の太さと字の大きさは、アプリと同じ割合（constants.ts の CELL_DIGIT_SIZE・CELL_USER_DIGIT_SIZE・CELL_DIGIT_SELECTED_SIZE）。
+     --frame は外枠とブロックの線：ふだん＝block・メモを直す間＝オレンジ・クリアの間＝赤 */
+  .board { --c: 36px; --frame: var(--block); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); aspect-ratio: 1; background: var(--frame); padding: 2px; border-radius: 8px; }
+  .board[data-scene="memo"] { --frame: var(--pickFrame); }
+  .board[data-scene="clear"] { --frame: var(--clear); }
+  .board div { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); border: 2px solid var(--frame); background: var(--line); overflow: hidden; }
+  .board div:nth-child(1) { border-top-left-radius: 6px; } .board div:nth-child(3) { border-top-right-radius: 6px; }
+  .board div:nth-child(7) { border-bottom-left-radius: 6px; } .board div:nth-child(9) { border-bottom-right-radius: 6px; }
+  .board[data-scene="hint"] div:nth-child(5) { border-color: var(--area); outline: 1px solid var(--area); z-index: 1; }
+  .board i {
+    position: relative; isolation: isolate; font-style: normal; line-height: 1; display: grid; place-items: center; overflow: hidden;
+    border: .5px solid var(--line); background: var(--empty); color: var(--digit); font-size: calc(var(--c) * .5);
+    transition: background-color .15s;
+  }
+  .board .mine { color: var(--mine); font-weight: 900; font-size: calc(var(--c) * .56); }
+  .board .filled { background: var(--filled); } .board .blocked { background: var(--blocked); } .board .open { background: var(--open); } .board .pick { background: var(--pick); }
+  .board .same { background: var(--same); font-weight: 900; font-size: calc(var(--c) * .7); }
+  .board .place { background: var(--place); color: var(--keepNote); font-size: calc(var(--c) * .7); }
+  .board .range { background: var(--range); border-color: var(--area); } .board .cause { background: var(--cause); }
+  .board .range, .board .cause { font-size: calc(var(--c) * .62); color: color-mix(in srgb, var(--digit) 55%, var(--range)); }
+  .board .range.mine, .board .cause.mine { color: color-mix(in srgb, var(--mine) 65%, var(--range)); }
+  .board .memo { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); place-items: stretch; }
+  .board b { display: grid; place-items: center; min-height: 0; font-weight: 500; font-size: calc(var(--c) * .3); color: var(--note); }
+  .board .range b { opacity: .6; }
+  .board b.on { font-weight: 900; font-size: calc(var(--c) * .4); color: var(--notePick); }
+  .board .wrong::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--wrong); animation: blink 1.4s ease-in-out infinite alternate; }
+  @keyframes blink { from { opacity: 1; } to { opacity: .45; } }
+
+  /* 数字のボタン。クリアの間は、アプリと同じで帯に替わる */
+  .pad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; height: 34px; margin-top: 5px; font-size: 16px; line-height: 1; }
+  .pad i { font-style: normal; display: grid; place-items: center; border-radius: 6px; background: var(--padFill); color: var(--padText); }
+  .pad .on { background: var(--padPick); color: #ffffff; font-weight: 900; font-size: 20px; }
+  .pad .memo { background: var(--padNone); border: 1px solid var(--hem); font-size: 11px; font-weight: 500; padding: 1px 3px; }
+  .pad .memo.has { background: var(--tint); border: 2px solid var(--padFrame); font-weight: 900; }
+  .band { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 34px; margin-top: 5px; padding: 3px 3px 3px 10px; border: 2px solid var(--clear); border-radius: 8px; font-size: 13px; line-height: 1.2; font-weight: 700; color: var(--bad); }
+  .band b { background: var(--clear); color: #ffffff; border-radius: 5px; padding: 5px 8px; white-space: nowrap; }
+  .say { font-size: 14px; line-height: 1.5; min-height: 1.5em; text-align: center; }
+
+  /* 色を選ぶところ */
+  .desk legend, .desk .name { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 5px; }
+  .desk .side { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .desk .side legend { float: left; margin: 0 auto 0 0; line-height: 44px; }
+  .seg { display: inline-flex; border: 1px solid var(--hem); border-radius: 999px; padding: 3px; }
+  .seg label { min-width: 84px; min-height: 38px; padding: 0 14px; border-radius: 999px; display: grid; place-items: center; font-size: 15px; }
+  .seg label:has(input:checked) { background: var(--ink); color: var(--page); font-weight: 700; }
+  .name { display: block; }
+  .pull { position: relative; display: block; }
+  .pull select {
+    appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 46px; padding: 0 26px 0 44px; border-radius: 9px;
+    border: 1px solid var(--hem); background: var(--page); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.3; text-overflow: ellipsis; cursor: pointer;
+  }
+  .pull::after { content: ""; position: absolute; right: 11px; top: 19px; border: 5px solid transparent; border-top: 7px solid var(--sub); pointer-events: none; }
+  .pull i { position: absolute; left: 9px; top: 11px; width: 26px; height: 24px; border: 1px solid var(--line); border-radius: 4px; pointer-events: none; }
+  .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .looks label { display: grid; align-content: center; gap: 5px; min-height: 64px; padding: 7px 5px; border: 1px solid var(--hem); border-radius: 9px; font-size: 13px; line-height: 1.25; text-align: center; word-break: keep-all; }
+  .looks i { display: grid; grid-template-columns: repeat(4, 1fr); width: 72px; height: 20px; margin-inline: auto; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .desk .looks label:has(input:checked) { outline: 3px solid var(--ink); outline-offset: 1px; font-weight: 700; }
+  .kinds { display: grid; gap: 12px; }
+  .kind { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 0 8px; }
+  .kind .name { grid-column: 1 / -1; margin-bottom: 3px; }
+  .depths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .depths label { display: grid; place-items: center; height: 46px; border-radius: 9px; border: 1px solid var(--hem); font-size: 14px; line-height: 1.2; color: var(--digit); }
+  @media (max-width: 359px) {
+    .looks, .kind { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .depths { gap: 4px; } .depths label { font-size: 13px; }
+  }
+  .desk .depths label:has(input:checked) { outline: 3px solid var(--ink); outline-offset: 1px; font-weight: 700; }
+  .none { justify-self: start; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 15px; padding-right: 8px; border-radius: 9px; }
+  .none::before { content: ""; width: 24px; height: 24px; border: 1.5px solid var(--hem); border-radius: 6px; font-size: 17px; line-height: 21px; text-align: center; font-weight: 700; }
+  .none:has(input:checked) { font-weight: 700; } .none:has(input:checked)::before { content: "✓"; background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .desk label:has(input:focus-visible), .desk select:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; box-shadow: 0 0 0 5px var(--page), 0 0 0 9px #2f8a3c; z-index: 2; }
+
+  /* 2つ目・3つ目 */
+  .rest { display: grid; gap: 32px; padding-block: 28px 36px; }
+  @media (min-width: 700px) { .rest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); } }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .choices label { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; min-height: 52px; padding: 6px 10px; display: grid; place-items: center; text-align: center; font-size: 15px; line-height: 1.4; }
+  .choices label:has(input:checked) { background: var(--soft); box-shadow: inset 0 0 0 2px var(--accent); border-color: var(--accent); font-weight: 700; }
+  textarea {
+    display: block; width: 100%; min-height: 116px; resize: vertical; margin: 10px 0 4px; padding: 10px 12px;
+    font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--edge); border-radius: 12px;
+  }
+  textarea::placeholder { color: var(--muted); opacity: 1; }
+  .count { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 送る */
+  .send { background: var(--soft); padding: 28px 0 calc(40px + env(safe-area-inset-bottom)); }
+  .send .in { display: grid; gap: 22px; }
+  @media (min-width: 700px) { .send .in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); } }
+  .button {
+    display: grid; place-items: center; width: 100%; min-height: 56px; padding: 8px 20px; border-radius: 999px; border: 2px solid var(--accent);
+    background: var(--accent); color: var(--accent-fg); font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer;
+  }
+  .button.sub { background: none; color: var(--link); }
+  .button:active { opacity: .8; } .button:disabled { opacity: .6; cursor: default; }
+  .send p { margin-top: 10px; }
+  .error { color: var(--ng); font-weight: 700; }
+  .send h2 { font-size: 16px; margin-bottom: 6px; }
+  .send ul { margin: 0 0 8px; padding-left: 1.3em; font-size: 15px; line-height: 1.65; }
+
+  /* 送ったあと */
+  .done { padding-block: 8px 34px; }
+  .done h1 { margin-top: 14px; }
+  .row { display: grid; gap: 10px; margin-top: 20px; max-width: 620px; }
+  @media (min-width: 520px) { .row { grid-template-columns: 1fr 1fr; } }
+
+  /*見本だけ*/
+  /* ここから下は、見本だけに出す（作者が集計を見るための画面の見本） */
+  .trial { background: var(--card); border-top: 1px solid var(--rule); padding-block: 26px 56px; }
+  .trial h2 { margin: 0 0 4px; }
+  .points { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 700px) { .points { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .points li { background: var(--soft); border-radius: 12px; padding: 10px 12px; line-height: 1.4; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+  .points span { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .points b { font-size: 17px; } .points em { font-style: normal; font-weight: 700; color: var(--link); }
+  .tally { display: grid; gap: 18px clamp(24px, 4vw, 48px); margin: 14px 0 20px; }
+  .part + .part { margin-top: 32px; }
+  @media (min-width: 700px) { .tally { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bar { display: grid; grid-template-columns: 7.4em minmax(0, 1fr) 1.6em; gap: 10px; align-items: center; font-size: 14px; line-height: 1.5; margin-bottom: 4px; }
+  .bar u { display: block; height: 18px; border-radius: 4px; background: var(--rule); text-decoration: none; overflow: hidden; }
+  .bar u::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--accent); }
+  .bar em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  dl { margin: 12px 0 0; display: grid; grid-template-columns: minmax(7.5em, auto) minmax(0, 1fr); gap: 6px 16px; font-size: 15px; line-height: 1.6; max-width: 620px; }
+  dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  /*ここまで*/
+  @media (prefers-reduced-motion: reduce) { .board i { transition: none; } .board .wrong::before { animation: none; } }
+</style>
+</head>
+<body>
+<!--見本だけ-->
+<div class="sample"><p class="in">見本です。答えはどこにも送りません。</p></div>
+<!--ここまで-->
+
+<form id="form" novalidate>
+  <div class="in head">
+    <div class="brand"><img src="__ICON__" alt="">数独のお勉強　アンケート</div>
+    <h1 id="q1">どの色が見やすいですか？</h1>
+    <p>好きな色を選ぶと、盤面の色が替わります。</p>
+    <p class="small">3問、1分ほど。お名前もメールアドレスも不要です。</p>
+  </div>
+
+  <div class="desk" id="desk">
+    <div class="in two">
+      <div class="view">
+        <fieldset>
+          <legend class="hide">見る場面</legend>
+          <div class="scenes" id="scenes"></div>
+        </fieldset>
+        <div class="fit">
+          <div class="board" id="board" role="img" aria-labelledby="say"></div>
+          <div id="pad" aria-hidden="true"></div>
+        </div>
+        <p class="say" id="say" aria-live="polite"></p>
+      </div>
+
+      <div class="choose" role="group" aria-labelledby="q1">
+        <fieldset class="side">
+          <legend>いつもの画面</legend>
+          <div class="seg">
+            <label><input type="radio" name="screen" id="screen-light" value="light">明るい</label>
+            <label><input type="radio" name="screen" id="screen-dark" value="dark">ダーク</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>色の組み合わせ</legend>
+          <div class="looks" id="looks"></div>
+        </fieldset>
+        <label class="none"><input type="checkbox" id="none">どれも見にくい</label>
+        <div class="kinds" id="kinds" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="in rest">
+    <fieldset>
+      <legend><h2>押す・なぞる・長押しの動きは、思ったとおりですか？</h2></legend>
+      <div class="choices" id="feels"></div>
+    </fieldset>
+    <div>
+      <h2><label for="note">分かりにくい所や、直してほしい所はありますか？</label></h2>
+      <p class="small">なければ、空いたままで大丈夫です。お名前や連絡先は書かないでください。</p>
+      <textarea id="note" maxlength="400" placeholder="例：メモの消し方が分かりにくかった"></textarea>
+      <p class="small count" id="count"></p>
+    </div>
+  </div>
+
+  <div class="send">
+    <div class="in">
+      <div>
+        <button class="button" type="submit" id="send">送る</button>
+        <p class="error" id="error" role="alert" hidden></p>
+        <p class="small">答えたところだけでも送れます。お返事はできませんが、すべて読みます。</p>
+      </div>
+      <div>
+        <h2>送るもの</h2>
+        <ul>
+          <li>選んだ答えと、書いた文</li>
+          <li>このページの言語と、スマホ・タブレット・パソコンのどれか</li>
+          <li>このアンケートだけの番号（送り直したとき、前の答えと入れ替えるため）</li>
+        </ul>
+        <p class="small">マスの色と操作を決めるためだけに使い、終わったら消します。くわしくは、<a href="https://karaagesoft.github.io/karaage-soft-apps/sudoku/privacy-policy.html" target="_blank" rel="noopener">プライバシーポリシー</a>をご覧ください。</p>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div id="done" hidden>
+  <div class="in done">
+    <div class="brand"><img src="__ICON__" alt="">数独のお勉強　アンケート</div>
+    <h1 id="thanks" tabindex="-1">ありがとうございました！</h1>
+    <p>いただいたご意見は、次の版づくりに使わせていただきます。</p>
+    <p id="toApp" hidden>このページを閉じて、アプリで続きをお楽しみください。</p>
+    <div class="row">
+      <a class="button" id="back" href="https://karaage-soft-expo-app.expo.app/">数独にもどる</a>
+      <button class="button sub" type="button" id="again">答えを直す</button>
+    </div>
+  </div>
+  <!--見本だけ-->
+  <div class="trial">
+    <div class="in">
+      <section class="part">
+        <h2>この答えで入る点</h2>
+        <p class="small" id="pointsNote"></p>
+        <ul class="points" id="points"></ul>
+      </section>
+      <section class="part">
+        <h2 id="tallyTitle"></h2>
+        <p class="small">作者だけが見る集計の見本です。この端末で送った答えだけを数えています。</p>
+        <div class="tally" id="tally"></div>
+        <div class="row">
+          <button class="button sub" type="button" id="more">もう1件、答えてみる</button>
+          <button class="button sub" type="button" id="clear">集計を空にする</button>
+        </div>
+      </section>
+      <section class="part">
+        <h2>サーバーに届くもの</h2>
+        <p class="small">見本なので、どこにも送っていません。本物では、次の内容が届きます。</p>
+        <dl id="arrive"></dl>
+      </section>
+    </div>
+  </div>
+  <!--ここまで-->
+</div>
+
+<script>
+{
+  // 色の計算（アプリの logic/palettes.ts・cellLooks.ts。作るときに入る）
+  const LOOKS = __LOOKS__;
+  // マスの4つの種類（並びはゲームの中と同じ）と、色合い・濃さの呼び名。値（英語）は、送るときと集計するときの名前
+  const KINDS = { blocked: '入れられないマス', open: '入れられるマス', same: '選んでいる数字', filled: '数字が入っているマス' };
+  const HUES = { none: '色なし', gray: 'グレー', yellow: '黄色', green: '緑', blue: '青', orange: 'オレンジ', beige: 'ベージュ' };
+  const DEPTHS = { light: '薄い', mid: 'ふつう', deep: '濃い' };
+  const OWN = 'その他（自分で選ぶ）';
+  // ボタンの中の名前。入りきらないときは、決めた所でだけ折り返す（記号と名前は離さない）
+  const lookName = (g) => (g === 'X' ? OWN : `${g}\u00a0${LOOKS.cellGroupName(g)}`);
+  const soft = (s) => s.replace(/黄色と|くっきり|少し濃い|だけ|その他/, '$&<wbr>');
+  const SCREENS = ['いつもの画面', { light: '明るい', dark: 'ダーク' }];
+  const FEELS = { good: '思ったとおり', sometimes: 'ときどき違う', often: '違うことが多い', unknown: 'まだ分からない' };
+  const SCENES = { num: '数字', memo: 'メモ', clear: 'クリア', hint: 'ヒント', wrong: '間違い' };
+  // 入れられるマスが、盤面のどの色か。ほかのマスと同じ色合いで言い分けられないときは、色を言わない
+  const openWords = () => {
+    const { open, ...rest } = mixNow(), hue = LOOKS.hueOf(open);
+    if (Object.values(rest).some((tint) => LOOKS.hueOf(tint) === hue)) return '数字の 5 を選んだところ。';
+    return `${hue ? `${HUES[hue]}の` : st.screen === 'dark' ? '明るい' : '白い'}マスに、5 を入れられます。`;
+  };
+  const say = () => ({
+    num: openWords(),
+    memo: 'マスを選んで、メモを直しているところ。',
+    clear: 'クリアで、消すマスを選んでいるところ。',
+    hint: 'ヒントの答え。緑のマスに、5 が入ります。',
+    wrong: 'チェックで、間違いが見つかったところ。',
+  })[st.scene];
+  // 盤面：問題の数字・途中まで入れたもの・間違いを2つ入れたもの。見ている数字は 5、見ているマスは真ん中
+  const GIVEN = '__GIVEN__', BOARD = '__BOARD__', PICK = '5', CENTER = 40, WRONG = [1, CENTER];
+  const MISTAKE = [...BOARD].map((d, i) => (i === WRONG[0] ? '6' : i === WRONG[1] ? '3' : d)).join('');
+  const KEY = 'sudoku-survey/cell-looks-1226/v3';
+  const $ = (id) => document.getElementById(id);
+  const DIGITS = [...'123456789'];
+  const entries = Object.entries;
+
+  // look：どの組み合わせか（A〜J・X＝自分で選ぶ・none＝どれも見にくい・空＝まだ）。mix：いま盤面に出している、4つのマスの色。
+  // own：自分で選んだ色（ほかの組み合わせを見てから戻れるように）。before：「どれも見にくい」を付ける前の look
+  const FIRST = { look: '', mix: LOOKS.mixText(LOOKS.mixOf('A', '')), own: '', before: '', from: '', screen: 'light', scene: 'num', feel: '', note: '', id: '' };
+  let st = { ...FIRST, sent: [] };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* 残っていなければ、最初から */ }
+  const mixNow = () => LOOKS.mixOf('X', st.mix);
+  // 4つのマスの色が組み合わせと同じならその記号、1つでも違えば X
+  const letterOf = (mix) => LOOKS.CELL_GROUPS.find((g) => LOOKS.mixText(LOOKS.mixOf(g, '')) === mix) ?? 'X';
+  // ゲームから渡されたもの（#screen=…&colors=…&from=…）は、選んだところから始める。読んだら消す（開き直したとき、直した分を戻さないように）
+  if (location.hash.length > 1) {
+    const given = new URLSearchParams(location.hash.slice(1)), mix = (given.get('colors') || '').replaceAll('.', '|');
+    if (given.get('screen') in SCREENS[1]) st = { ...st, screen: given.get('screen'), from: given.get('from') === 'app' ? 'app' : '' };
+    if (mix && LOOKS.isMixText(mix)) st = { ...st, mix, own: letterOf(mix) === 'X' ? mix : st.own, look: letterOf(mix) };
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 消せない所では、そのまま */ }
+  }
+  // 前の形の書きかけなど、知らない値は初めの値に戻す
+  if (!st.mix || !LOOKS.isMixText(st.mix)) st.mix = FIRST.mix;
+  if (!LOOKS.isMixText(st.own)) st.own = '';
+  ['look', 'before'].forEach((k) => { if (!['', 'X', 'none', ...LOOKS.CELL_GROUPS].includes(st[k])) st[k] = ''; });
+  if (!(st.screen in SCREENS[1])) st.screen = FIRST.screen;
+  if (!(st.scene in SCENES)) st.scene = FIRST.scene;
+  if (!Array.isArray(st.sent)) st.sent = [];
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 残せない端末では、その場だけ */ } };
+
+  /* ---- 盤面 ---- */
+  // そのマスに入れられる数字（同じ行・列・ブロックに無いもの）＝メモ
+  const notesAt = (board, r, c) => DIGITS.filter((n) => !DIGITS.some((_, k) => board[r * 9 + k] === n || board[k * 9 + c] === n
+    || board[(r - r % 3 + Math.floor(k / 3)) * 9 + c - c % 3 + k % 3] === n));
+  // ヒント（単一位置）：真ん中のブロックで、まわりの 5 が入るマスを1つに絞る。cause＝見る 5・range＝ふさがる範囲
+  const CAUSE = [21, 33, 46, 68];
+  const inRange = (r, c) => r === 3 || r === 5 || c === 3 || c === 5 || (r > 2 && r < 6 && c > 2 && c < 6);
+  const cell = (r, c) => {
+    const i = r * 9 + c, s = st.scene, picking = s === 'num' || s === 'wrong', board = s === 'wrong' ? MISTAKE : BOARD;
+    const answer = s === 'hint' && i === CENTER, d = answer ? PICK : board[i], notes = d === '0' ? notesAt(board, r, c) : [];
+    const role = answer ? 'place' : s === 'hint' ? (CAUSE.includes(i) ? 'cause' : inRange(r, c) ? 'range' : '')
+      : d !== '0' ? (picking && d === PICK ? 'same' : 'filled')
+        : picking ? (notes.includes(PICK) ? 'open' : 'blocked') : s === 'memo' && i === CENTER ? 'pick' : '';
+    if (d !== '0') return `<i class="${GIVEN[i] === '0' ? 'mine ' : ''}${role}${s === 'wrong' && WRONG.includes(i) ? ' wrong' : ''}">${d}</i>`;
+    return `<i class="memo ${role}">${DIGITS.map((n) => `<b${picking && n === PICK ? ' class="on"' : ''}>${notes.includes(n) ? n : ''}</b>`).join('')}</i>`;
+  };
+  const drawBoard = () => {
+    $('board').dataset.scene = st.scene;
+    $('board').innerHTML = DIGITS.map((_, b) => `<div>${DIGITS.map((__, k) => cell(Math.floor(b / 3) * 3 + Math.floor(k / 3), b % 3 * 3 + k % 3)).join('')}</div>`).join('');
+    const notes = notesAt(BOARD, 4, 4), at = ['start', 'center', 'end'];
+    $('pad').className = st.scene === 'clear' ? 'band' : 'pad';
+    $('pad').innerHTML = st.scene === 'clear' ? '<span>消したいマスを押してください</span><b>数字の入力に戻る</b>'
+      : DIGITS.map((n, k) => (st.scene === 'memo' ? `<i class="memo${notes.includes(n) ? ' has' : ''}" style="place-items:${at[Math.floor(k / 3)]} ${at[k % 3]}">${n}</i>`
+        : `<i${n === PICK ? ' class="on"' : ''}>${n}</i>`)).join('');
+  };
+  const fit = new ResizeObserver(() => $('board').style.setProperty('--c', `${$('board').clientWidth / 9}px`));
+  fit.observe($('board'));
+
+  /* ---- 選ぶところ ---- */
+  const radio = (name, value, label, inner) => `<label${label ? ` title="${label}"` : ''}><input type="radio" name="${name}" id="${name}-${value.replace('/', '-')}" value="${value}"${label ? ` aria-label="${label}"` : ''}>${inner}</label>`;
+  $('scenes').innerHTML = entries(SCENES).map(([v, s]) => radio('scene', v, '', s)).join('');
+  $('feels').innerHTML = entries(FEELS).map(([v, s]) => radio('feel', v, '', s)).join('');
+  const options = (list) => list.map(([v, s]) => `<option value="${v}">${s}</option>`).join('');
+  $('looks').innerHTML = [...LOOKS.CELL_GROUPS, 'X'].map((g) => radio('look', g, '', `<i>${'<b></b>'.repeat(4)}</i><span>${soft(lookName(g))}</span>`)).join('');
+  $('kinds').innerHTML = '<p class="small">1つずつ変えることもできます。</p>' + entries(KINDS).map(([kind, name]) => `<div class="kind" role="group" aria-label="${name}">
+    <span class="name">${name}</span>
+    <span class="pull"><i></i><select id="hue-${kind}" data-kind="${kind}" aria-label="${name}の色合い">${options(entries(HUES))}</select></span>
+    <div class="depths" role="radiogroup" aria-label="${name}の濃さ">${entries(DEPTHS).map(([d, s]) => radio(`depth-${kind}`, d, '', s)).join('')}</div>
+  </div>`).join('');
+  const inputs = (name) => [...document.querySelectorAll(`input[name="${name}"]`)];
+
+  const paint = () => {
+    const dark = st.screen === 'dark', id = dark ? 'dark' : 'std', c = LOOKS.paletteWith(id, 'X', st.mix), mix = mixNow();
+    $('desk').classList.toggle('dark', dark);
+    entries(c).forEach(([role, v]) => { if (typeof v === 'string' && v[0] === '#') $('desk').style.setProperty(`--${role}`, v); });
+    inputs('look').forEach((e) => {
+      const seen = e.value === 'X' ? LOOKS.paletteWith(id, 'X', st.own || st.mix) : LOOKS.paletteWith(id, e.value);
+      ['open', 'blocked', 'filled', 'same'].forEach((kind, k) => { e.nextSibling.children[k].style.background = seen[kind]; });
+    });
+    $('kinds').hidden = !st.look || st.look === 'none';
+    entries(mix).forEach(([kind, tint]) => {
+      const pull = $(`hue-${kind}`), hue = LOOKS.hueOf(tint);
+      pull.value = hue ?? 'none'; pull.previousSibling.style.background = c[kind];
+      pull.closest('.kind').querySelector('.depths').hidden = !hue;
+      if (hue) inputs(`depth-${kind}`).forEach((e) => { e.checked = e.value === LOOKS.depthOf(tint); e.parentElement.style.background = LOOKS.tintColor(kind, `${hue}-${e.value}`, dark); });
+    });
+    ['screen', 'scene', 'feel', 'look'].forEach((n) => inputs(n).forEach((e) => { e.checked = e.value === st[n]; }));
+    $('none').checked = st.look === 'none';
+    $('say').textContent = say();
+    $('count').textContent = `あと${400 - $('note').value.length}字`;
+  };
+  const change = (next) => { const scene = st.scene; st = { ...st, ...next }; if (scene !== st.scene) drawBoard(); $('error').hidden = true; keep(); paint(); };
+  // 選んだ色が出ていない場面を見ているときは、数字の場面へ移る（選んだのに何も変わらないように見えるため）
+  const wear = (next, scenes) => change({ ...next, scene: scenes.includes(st.scene) ? st.scene : 'num' });
+  const wearOne = (kind, tint) => {
+    const mix = LOOKS.mixText({ ...mixNow(), [kind]: tint });
+    wear({ mix, own: mix, look: 'X' }, kind === 'filled' ? ['num', 'wrong', 'memo', 'clear'] : ['num', 'wrong']);
+  };
+  document.addEventListener('change', (e) => {
+    const { name, value, id, checked, dataset } = e.target;
+    if (id === 'none') change(checked ? { look: 'none', before: st.look } : { look: st.before });
+    else if (name === 'look') wear({ look: value, mix: value === 'X' ? st.own || st.mix : LOOKS.mixText(LOOKS.mixOf(value, '')) }, ['num', 'wrong', 'memo', 'clear']);
+    else if (dataset.kind) wearOne(dataset.kind, value === 'none' ? 'none' : LOOKS.tintFor(dataset.kind, value, mixNow()[dataset.kind]));
+    else if (name.startsWith('depth-')) { const kind = name.slice(6); wearOne(kind, `${LOOKS.hueOf(mixNow()[kind])}-${value}`); }
+    else if (name in st) change({ [name]: value });
+  });
+  $('note').addEventListener('input', () => change({ note: $('note').value }));
+
+  /* ---- 送る ---- */
+  const API = __API__;
+  const device = () => (!matchMedia('(pointer: coarse)').matches ? 'pc' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet');
+  // このアンケートだけの番号。直して送り直すと、同じ番号の前の答えと入れ替わる
+  const number = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  // 届ける形。選んでいない問いは入れない。マスの色は、色を選んだ人の分だけ（触っていない色を数えないため）
+  const answer = () => {
+    const answers = { screen: st.screen };
+    if (st.look === 'none') answers.look = 'none';
+    else if (st.look) {
+      const mix = mixNow();
+      answers.look = letterOf(st.mix);
+      Object.keys(KINDS).forEach((kind) => { answers[kind] = LOOKS.hueOf(mix[kind]) ?? 'none'; if (mix[kind] !== 'none') answers[`${kind}Depth`] = LOOKS.depthOf(mix[kind]); });
+    }
+    if (st.feel) answers.feel = st.feel;
+    return { survey: 'cell-looks-1226', id: st.id, language: 'jp', device: device(), answers, note: st.note.trim() };
+  };
+  const fail = (text) => { $('error').textContent = text; $('error').hidden = false; };
+  const show = (sent) => {
+    $('form').hidden = sent; $('done').hidden = !sent;
+    $('back').hidden = st.from === 'app'; $('toApp').hidden = st.from !== 'app';
+    scrollTo(0, 0);
+    if (sent) $('thanks').focus({ preventScroll: true });
+  };
+  /*見本だけ*/
+  const NONE = '（答えなし）', DEVICES = { pc: 'パソコン', phone: 'スマホ', tablet: 'タブレット' };
+  const drawTally = () => {
+    const votes = st.sent.filter((a) => a.look && a.look !== 'none');
+    const bars = (title, items, count, most) => `<section><h3>${title}</h3>${entries(items).map(([v, s]) => [s, count(v)]).filter(([, n]) => n).map(([s, n]) =>
+      `<div class="bar"><span>${s}</span><u style="--w:${n / Math.max(1, most) * 100}%"></u><em>${n}</em></div>`).join('') || '<p class="small">まだありません</p>'}</section>`;
+    $('tallyTitle').textContent = `集計の見え方（${st.sent.length}件）`;
+    $('tally').innerHTML = entries(KINDS).map(([kind, name]) => bars(name, HUES, (v) => votes.filter((a) => a[kind] === v).length, votes.length)).join('')
+      + bars('濃さ（4つのマスを合わせて）', DEPTHS, (v) => votes.reduce((n, a) => n + Object.keys(KINDS).filter((k) => a[`${k}Depth`] === v).length, 0), votes.length * 3)
+      + bars('ほかの答え', { none: 'どれも見にくい' }, () => st.sent.filter((a) => a.look === 'none').length, st.sent.length);
+    $('clear').disabled = !st.sent.length;
+  };
+  const sample = () => {
+    const sent = answer(), { look = '' } = sent.answers, own = look && look !== 'none';
+    st.sent = [...st.sent.filter((a) => a.id !== st.id), { id: st.id, ...sent.answers }]; keep();
+    const names = own ? entries(KINDS).map(([k, name]) => [name, [HUES[sent.answers[k]], DEPTHS[sent.answers[`${k}Depth`]]].filter(Boolean)]) : [], screenName = SCREENS[1][st.screen];
+    $('pointsNote').textContent = own ? '組み合わせに1票ではなく、マスの種類ごとの色合いと濃さに、1点ずつ入ります。'
+      : look ? '「どれも見にくい」に1点。色には点が入りません。' : '色は選んでいないので、色には点が入りません。';
+    $('points').innerHTML = names.map(([a, b]) => `<li><span>${a}</span>${b.map((s) => `<b>${s}</b><em>+1</em>`).join('')}</li>`).join('');
+    const rows = [
+      ['マスの色', own ? lookName(look) : look ? 'どれも見にくい' : NONE], ...names.map(([a, b]) => [a, b.join('・')]),
+      ['いつもの画面', screenName], ['動き', FEELS[st.feel] || NONE], ['書いた文', st.note.trim() || NONE],
+      ['言語', '日本語'], ['端末', DEVICES[device()]], ['番号', `${st.id.slice(0, 8)}…（無作為）`], ['届いた日時', 'サーバーが付けます'],
+    ];
+    $('arrive').replaceChildren(...rows.flatMap(([k, v]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = k; d.textContent = v; return [t, d]; }));
+    drawTally();
+    show(true);
+  };
+  /*ここまで*/
+  const send = async () => {
+    const b = $('send');
+    b.disabled = true; b.textContent = '送っています…';
+    try {
+      const r = await fetch(`${API}/v1/survey`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answer()), signal: AbortSignal.timeout?.(20000),
+      });
+      const { ok, reason } = await r.json();
+      if (ok) show(true);
+      else if (reason === 'closed') fail('このアンケートは、受け付けを終わりました。見に来てくださって、ありがとうございます！');
+      else if (reason === 'full') fail('今日は、たくさんのご意見をいただきました。答えは残してあるので、明日また「送る」を押してください。');
+      else fail('うまく送れませんでした。答えは残してあります。少し待って、もう一度「送る」を押してください。');
+    } catch (e) {
+      fail('通信がうまくいきませんでした。答えは残してあります。つながる所で、もう一度「送る」を押してください。');
+    }
+    b.disabled = false; b.textContent = '送る';
+  };
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!st.look && !st.feel && !st.note.trim()) { fail('1つだけでも、選ぶか書いてから送ってください。'); return; }
+    $('error').hidden = true;
+    st.id = st.id || number(); keep();
+    if (API) send();
+    /*見本だけ*/
+    else sample();
+    /*ここまで*/
+  });
+  $('again').addEventListener('click', () => show(false));
+  // 「数独にもどる」：ゲームが開いたタブなら、閉じて元のタブに戻る。閉じられないブラウザでは、このタブでゲームを開く
+  if (API) $('back').addEventListener('click', (e) => { e.preventDefault(); close(); setTimeout(() => { location.href = $('back').href; }, 300); });
+  /*見本だけ*/
+  else $('back').target = '_blank';
+  /*ここまで*/
+  /*見本だけ*/
+  $('more').addEventListener('click', () => { const { sent, screen: tone } = st; st = { ...FIRST, screen: tone, sent }; $('note').value = ''; keep(); drawBoard(); paint(); show(false); });
+  $('clear').addEventListener('click', () => { st.sent = []; keep(); drawTally(); });
+  /*ここまで*/
+
+  $('note').value = st.note;
+  drawBoard();
+  paint();
+}
+</script>
+</body>
+</html>
