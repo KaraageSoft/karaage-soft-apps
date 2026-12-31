@@ -33,6 +33,7 @@
     2026-12-31：Android を 1.1.5 に（12-30 に公開。年齢の区分の対応だけの小さい版）。iPhone の 1.1.5 は 12-30 に審査へ出したので「1.1.5 は審査中」と添える。
     通ったら 1.1.5 に。色味・操作感などは 1.1.6 に回したので、次の版は 1.1.6。
     同じ日に、ブラウザ版も 1.1.6 の表示で出し直した（ユーザーの指示）ので「1.1.6（テスト中）」に
+    同じ日に、テスト中の欄からアンケートのページ（survey/）へ行けるようにした（ユーザーの指示）。受け付けを終えたら、ボタンも外す
   ・2026-12-17：検索のために canonical・og:url・構造化データ（JSON-LD の SoftwareApplication）を足した（Google Search Console に登録した）。
     JSON-LD に版の番号と評価は書かない（版は出すたびに直さなくてよいように。評価の星を自分で書くのは Google の決まりに反する）。
     値段は 0（無料・広告あり）。ストアの値段を変えたら、ここも直す
@@ -172,6 +173,8 @@
   .testing-head { font-weight: 700; font-size: .9rem; color: var(--link); }
   .testing p.testing-head { margin-top: .8rem; }
   .testing ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+  .testing .testing-go { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin-top: .9rem; }
+  .testing-go span { color: var(--muted); font-size: .85rem; }
   .testing .cells { list-style: none; padding: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: .4rem 1rem; }
   .testing .cells li { display: flex; align-items: center; gap: .4rem; line-height: 1.4; margin: 0; }
   .testing .cells i { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border: 1px solid #8a8577; color: #000; font-style: normal; display: grid; place-items: center; line-height: 1; }
@@ -280,7 +283,8 @@
           <li>押す・なぞる動きは、思ったとおりですか？</li>
           <li>分かりにくい所はありますか？</li>
         </ul>
-        <p>送り先：<a href="mailto:karaagesoft@gmail.com?subject=Sudoku%20Practice%20-%20Feedback">karaagesoft@gmail.com</a>（ブラウザ版のタイトルの左下の★からも送れます）</p>
+        <p class="testing-go"><a class="btn btn-main" href="survey/" target="_blank" rel="noopener">アンケートに答える</a><span>3問、1分ほどです。お名前もメールアドレスも不要です。</span></p>
+        <p>メールでもお待ちしています：<a href="mailto:karaagesoft@gmail.com?subject=Sudoku%20Practice%20-%20Feedback">karaagesoft@gmail.com</a>（ブラウザ版のタイトルの左下の★からも送れます）</p>
       </div>
       <p class="note">Android・iPhone 版は無料（広告あり）。ブラウザ版はパソコンやタブレット、スマートフォンでそのまま試せます。ブラウザ版には、新しい機能を先に入れることがあります。</p>
     </div>
